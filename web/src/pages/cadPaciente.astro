@@ -1,46 +1,55 @@
 ---
 import Base from "../layouts/Base.astro";
 import Campo from "../components/Campo.astro";
-import Card from "../components/Card.astro";
 ---
 
-<Base title="Cadastro de Médico">
+<Base title="Cadastro de Paciente">
   <div class="flex h-screen">
-    <aside class="bg-[#74AFB0] w-64 flex flex-col justify-between">
-      <div>
-        <h1 class="text-2xl font-semibold text-black px-6 py-4">Clinica 1</h1>
-        <Card imagePath="/src/assets/dr.png" altText="Doutor" nome="Gregory House">
-      </div>
-      
-      <div
-        class="bg-[#4F999A] text-black flex items-center justify-between px-6 py-3 cursor-pointer hover:bg-[#458a8b] transition"
-      >
-        <a href="../pages/index.astro"><span class="text-lg">Voltar</span></a>
-      </div>
+    <aside class="bg-[#166D6B] w-64 flex flex-col justify-center items-center text-white p-6">
+      <!-- colocar desenho la do rafa -->
     </aside>
-    <main class="flex-1 bg-[#C9E6E5] p-8">
-      <h2 class="text-3xl font-semibold text-black mb-8"></h2>
-      <div class="border border-width: 1px border-color: var(--color-black)">
-      <form class="grid grid-cols-2 gap-6 max-w-4xl">
-        <Campo label="Nome Completo" tipo="text" />
-        <Campo label="CPF" tipo="text" />
-        <Campo label="CRM" tipo="text" />
-        <Campo label="Data de Nascimento" tipo="date" />
-        <Campo label="Especialidade" tipo="text" />
-        <Campo label="Email" tipo="email" />
-        <Campo label="Senha" tipo="password" />
-        <Campo label="Gênero" tipo="text" />
+    <main class="flex-1 bg-[#FBF6F1] p-8 flex flex-col h-screen">
+      <h2 class="text-3xl font-semibold text-black mb-8">Cadastro de Paciente</h2>
 
-        <div class="col-span-2 flex justify-end mt-4">
-          <button
-            type="submit"
-            class="bg-[#4F999A] hover:bg-[#458a8b] text-white font-semibold py-2 px-6 rounded transition"
-            onclick="alert('Médico cadastrado com sucesso!')"
-          >
-            Cadastrar Médico
-          </button>
+      <div class="grid grid-cols-3 gap-8 flex-1 h-full">
+        <!-- dados principais -->
+        <div class="flex flex-col gap-6 h-full">
+          <Campo label="Nome" tipo="text" />
+          <Campo label="CPF" tipo="text" />
+          <Campo label="Estado Civil" tipo="text" />
+          <Campo label="Telefone" tipo="text" />
+          <Campo label="Email" tipo="email" />
+
+          <div class="flex justify-end mt-auto">
+            <button
+              type="submit"
+              class="bg-[#4F999A] hover:bg-[#458a8b] text-white font-semibold py-2 px-6 rounded transition"
+              onclick="alert('Paciente cadastrado com sucesso!')"
+            >
+              Cadastrar Paciente
+            </button>
+          </div>
         </div>
-      </form>
+
+        <!-- dados complementares -->
+        <div class="flex flex-col gap-6 h-full">
+          <Campo label="Data de Nascimento" tipo="date" />
+          <Campo label="Gênero" tipo="text" />
+          <Campo label="Plano de Saúde" tipo="text" />
+          <Campo label="Nacionalidade" tipo="text" />
+        </div>
+
+        <!-- contato de emergência -->
+        <div class="bg-[#AEE3E3] p-6 rounded-xl h-fit">
+          <h3 class="text-xl font-semibold text-[#166D6B] mb-4">Contato de Emergência</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <Campo label="Nome" tipo="text" />
+            <Campo label="Email" tipo="email" />
+            <Campo label="Grau de Parentesco" tipo="text" />
+            <Campo label="Telefone de contato" tipo="text" />
+          </div>
+          </div>
+        </div>
       </div>
     </main>
   </div>
