@@ -13,10 +13,10 @@ if (!images[imagePath]) throw new Error(`"${imagePath}" does not exist in glob: 
 ---
 
 <div class="bg-[#4F999A] hover:bg-[#458a8b] transition w-64">
-    <nav class="px-6">
-      <div class="h-15 w-30 flex flex-row">
-        <Image src={images[imagePath]()} alt ={altText} class="rounded-full"/>
-        <a class="block py-2 text-black text-lg">{nome}</a>
+    <nav class="px-2 pb-2 pt-4">
+      <div class="flex flex-row">
+        <Image src={images[imagePath]()} alt ={altText} class="rounded-full h-10 w-10"/>
+        <a class="pl-2 block py-2 text-black text-lg">{nome}</a>
       </div>
       
         

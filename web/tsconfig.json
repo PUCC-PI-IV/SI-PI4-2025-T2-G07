@@ -3,6 +3,6 @@
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"],
   "compilerOptions": {
-    "types": ["vite/client", "some-other-global-lib"]
+    "types": ["vite/client"]
   }
 }
