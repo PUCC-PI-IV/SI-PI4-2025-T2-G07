@@ -2,13 +2,17 @@
 const { label, tipo } = Astro.props;
 ---
 
-<div class="relative w-full">
+<div class="relative w-full mb-10">
   <input
     type={tipo}
     placeholder=" "
-    class="peer border-b-2 border-black bg-transparent py-3 text-lg w-full focus:border-black outline-none transition-colors duration-300"
+    class="peer border-b-2 border-black bg-transparent w-full text-xl focus:border-black outline-none transition-colors duration-300"
+    style="padding-top: 1.5rem; padding-bottom: 0.5rem; line-height: 1.25rem;"
   />
-  <label class="absolute left-0 top-0 text-black text-lg transform -translate-y-1/2 scale-100 origin-left transition-all duration-300 peer-placeholder-shown:translate-y-3 peer-placeholder-shown:text-black peer-focus:-translate-y-1/2 peer-focus:text-black">
+  <label class="absolute left-0 top-0 text-black text-xl transform -translate-y-1/2 scale-100 origin-left transition-all duration-300
+      peer-placeholder-shown:translate-y-5 peer-placeholder-shown:text-black
+      peer-focus:-translate-y-1/2 peer-focus:text-black">
     {label}:<span class="text-black">*</span>
   </label>
 </div>
+
