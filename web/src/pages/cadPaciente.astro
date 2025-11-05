@@ -21,7 +21,7 @@ import Campo from "../components/Campo.astro";
         <h2 class="text-3xl font-semibold text-[#166D6B]">Cadastrar Pacientes</h2>
         <img src="/src/assets/stethoscope.svg" alt="ícone de estetoscópio" class="w-12 h-12 ml-4 relative pb-2"/>
       </div>
-
+      <form>
       <div class="flex flex-col flex-1 gap-8">
         <div class="grid grid-cols-3 gap-8">
           <!-- dados principais -->
@@ -55,15 +55,14 @@ import Campo from "../components/Campo.astro";
 
         <!-- botão centralizado -->
         <div class="flex justify-center">
-          <button
+          <input
             type="submit"
             class="bg-[#4F999A] hover:bg-[#458a8b] text-white font-semibold py-3 px-8 rounded-full transition"
-            onclick="alert('Paciente cadastrado com sucesso!')"
-          >
-            Cadastrar Paciente
-          </button>
+            value="Cadastrar Paciente"
+          />
         </div>
       </div>
+      </form>
     </main>
   </div>
 </Base>
