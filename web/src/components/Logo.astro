@@ -1,0 +1,16 @@
+---
+const { w, h } = Astro.props;
+---
+
+<div class="flex items-center pb-20">
+    <img 
+        src="/src/assets/logo.png" 
+        alt="Logo BioTrack" 
+        class="object-cover rounded-full mb-4" 
+        width={w} 
+        height={h} 
+    />
+    <h1 class="text-7xl font-bold text-[#166D6B] ml-4" style="font-family: 'Public Sans', sans-serif;">
+        Biotrack
+    </h1>
+</div>

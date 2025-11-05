@@ -3,16 +3,39 @@ const { label, tipo } = Astro.props;
 ---
 
 <div class="relative w-full mb-10">
-  <input
-    type={tipo}
-    placeholder=" "
-    class="peer border-b-2 border-black bg-transparent w-full text-xl focus:border-black outline-none transition-colors duration-300"
-    style="padding-top: 1.5rem; padding-bottom: 0.5rem; line-height: 1.25rem;"
-  />
+  {tipo === 'select' ? ( // ternário para verificar se o tipo é select
+    <select
+      class="appearance-none peer border-b-2 border-black bg-transparent w-full text-xl focus:border-black outline-none transition-colors duration-300 pt-6 pb-2 leading-5"
+      required
+    >
+     <option value="" class="text-zinc-600" disabled selected>Selecionar uma opção</option>
+      <option value="Masculino">Masculino</option>
+      <option value="Feminino">Feminino</option>
+      <option value="Outro">Outro</option>
+    </select>
+  ) : tipo === 'date' ? ( //data
+    <input
+      type="date"
+      class="peer border-b-2 border-black bg-transparent w-full text-xl focus:border-black outline-none transition-colors duration-300 pt-6 pb-2 leading-5"
+      required
+    />
+  ) : tipo === 'submit' ? ( // confirma
+    <input
+      type="submit"
+      class="bg-[#4F999A] hover:bg-[#458a8b] text-white font-semibold py-3 px-8 rounded-full transition w-full"
+      value={label}
+    />
+  ) : ( // se não, renderiza o input normal
+    <input
+      type={tipo}
+      placeholder=" "
+      class="peer border-b-2 border-black bg-transparent w-full text-xl focus:border-black outline-none transition-colors duration-300 pt-6 pb-2 leading-5"
+      required
+    />
+  )}
   <label class="absolute left-0 top-0 text-black text-xl transform -translate-y-1/2 scale-100 origin-left transition-all duration-300
       peer-placeholder-shown:translate-y-5 peer-placeholder-shown:text-black
       peer-focus:-translate-y-1/2 peer-focus:text-black">
     {label}:<span class="text-black">*</span>
   </label>
 </div>
-
