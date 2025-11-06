@@ -1,0 +1,164 @@
+---
+import Base from '../layouts/Base.astro';
+
+const patientName = "Nome do Paciente";
+const emergencyContact = "(contato)";
+---
+
+<Base color="#FBF6F1">
+  <nav class="bg-[#cfeeea] w-full shadow-md py-6 relative">
+    <div class="flex justify-between items-center">
+      <div class="flex flex-col items-start">
+        <h1
+          class="text-2xl font-bold text-[#166D6B] ml-6"
+          style="font-family: 'Public Sans', sans-serif;"
+        >
+          Nome do Paciente
+        </h1>
+        <h2
+          class="text-1xl font-semibold text-[#166D6B] mt-2 ml-6"
+          style="font-family: 'Public Sans', sans-serif;"
+        >
+          Contato de Emergência
+        </h2>
+      </div>
+
+      <div class="relative flex items-center">
+        <h1
+          class="text-2xl font-bold text-[#166D6B] mr-6"
+          style="font-family: 'Public Sans', sans-serif;"
+        >
+          Voltar
+        </h1>
+      </div>
+    </div>
+
+    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center gap-4">
+      <img
+        src="/src/assets/logo.png"
+        alt="Logo BioTrack"
+        class="w-20 h-20 object-cover rounded-full"
+      />
+      <h1
+        class="text-5xl text-[#166D6B]"
+        style="font-family: 'Public Sans', sans-serif;"
+      >
+        Biotrack
+      </h1>
+    </div>
+  </nav>
+
+  <div class="flex justify-center mt-12">
+    <div class="bg-[#166D6B] shadow-lg p-8 w-4/5">
+      <div class="flex justify-between items-center mb-8">
+        <input
+          type="date"
+          class="bg-white/90 rounded-md py-2 px-4 text-[#166D6B] w-64 outline-none"
+        />
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div>
+          <h3 class="text-white text-lg font-semibold text-center mb-3">
+            Batimento Cardíaco
+          </h3>
+          <div class="bg-white p-4 h-52">
+            <canvas id="heartChart"></canvas>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-white text-lg font-semibold text-center mb-3">
+            Glicose
+          </h3>
+          <div class="bg-white p-4 h-52">
+            <canvas id="glucoseChart"></canvas>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-white text-lg font-semibold text-center mb-3">
+            Pressão Sanguínea
+          </h3>
+          <div class="bg-white p-4 h-52">
+            <canvas id="pressureChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+
+  <script is:inline>
+    const labels = Array.from({ length: 15 }, () => "");
+
+    const commonOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { display: false }, x: { display: false } },
+    };
+
+    function createOrUpdateChart(id, config) {
+      const ctx = document.getElementById(id);
+      if (!ctx) return;
+      const existing = window.Chart.getChart(ctx);
+      if (existing) existing.destroy();
+      new window.Chart(ctx, config);
+    }
+
+    function renderCharts() {
+      createOrUpdateChart("heartChart", {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              data: [72, 85, 78, 92, 88, 95, 82, 90, 87, 93, 85, 88, 91, 86, 89],
+              backgroundColor: "#ef9a9a",
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: commonOptions,
+      });
+
+      createOrUpdateChart("glucoseChart", {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              data: [95, 102, 88, 110, 98, 105, 92, 100, 96, 108, 94, 99, 103, 97, 101],
+              backgroundColor: "#ffcc80",
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: commonOptions,
+      });
+
+      createOrUpdateChart("pressureChart", {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              data: [120, 125, 118, 130, 122, 128, 115, 126, 121, 129, 119, 124, 127, 120, 125],
+              backgroundColor: "#9ce7e0",
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: commonOptions,
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", renderCharts);
+    } else {
+      renderCharts();
+    }
+  </script>
+</Base>
