@@ -7,12 +7,28 @@ import Campo from "../components/Campo.astro";
 <Base title="Cadastro de Médico">
   <div class="flex h-screen">
     <aside class="bg-[#166D6B] w-100 flex flex-col justify-center items-center text-white p-6">
+      <img 
+        src="/src/assets/logo.png" 
+        alt="Logo BioTrack" 
+        class="object-cover rounded-full mb-4" 
+        width=250
+        height=250
+    />
     </aside>
 
     <main class="flex-1 bg-[#FBF6F1] p-8 flex flex-col min-h-screen">
 
       <div class="relative mt-3 flex justify-center items-center">
-        <Logo/>
+        <img 
+        src="/src/assets/logo.png" 
+        alt="Logo BioTrack" 
+        class="object-cover rounded-full mb-4" 
+        width=100
+        height=100
+    />
+    <h1 class="text-7xl font-bold text-[#156669] ml-4" style="font-family: 'Public Sans', sans-serif;">
+        BioTrack
+    </h1>
       </div>
 
       <div class="flex justify-center ">
@@ -49,6 +65,10 @@ import Campo from "../components/Campo.astro";
         </div>
       </div>
       </form>
+
+      <button onclick="window.location.href='/loginMedico'" class="bg-[#166D6B] text-white px-6 py-2 rounded-full w-100 hover:opacity-90 transition">
+          botao provisorio
+          </button> 
     </main>
   </div>
 </Base>
