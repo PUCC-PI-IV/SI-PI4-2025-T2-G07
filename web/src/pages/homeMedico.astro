@@ -1,0 +1,59 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base>
+  <section class="w-full flex flex-col items-center pt-10 px-4 bg-[#FBF6F2] min-h-screen">
+
+    <!-- Logo + Title -->
+    <div class="flex flex-col items-center mb-6">
+      <img 
+        src="/src/assets/logo.png"
+        alt="Logo BioTrack"
+        class="object-cover rounded-full mb-1"
+        width="72"
+        height="72"
+      />
+      <h1 class="text-4xl font-bold text-[#156669]" style="font-family: 'Public Sans', sans-serif;">
+        BioTrack
+      </h1>
+    </div>
+
+    <!-- Greeting Text -->
+    <div class="text-center max-w-xl mt-2 mb-6">
+      <p class="text-lg">
+        Olá, <b>médico</b>. Bem-vindo ao <b>BioTrack</b>!
+      </p>
+      <p class="text-[#156669] font-semibold mt-3">
+        Atenção e cuidado a todo momento.
+      </p>
+    </div>
+
+    <!-- Search + Button -->
+    <div class="w-full flex flex-col items-center">
+      <input
+        type="search"
+        placeholder="Digite o nome do paciente"
+        class="w-80 lg:w-[420px] bg-[#cfeeea] rounded-full py-3 px-6 text-lg placeholder-zinc-700 outline-none text-center"
+      />
+
+      <a 
+        href="/cadPaciente"
+        class="inline-block bg-[#165C59] text-white rounded-full px-8 py-2 mt-4 text-lg hover:opacity-90 transition"
+      >
+        Cadastrar Paciente
+      </a>
+    </div>
+
+    <!-- Image Section -->
+     <div class="bg-[#165C59] w-1/2 p-6 rounded-md shadow-inner mt-10 flex flex-col items-center">
+      <img 
+        src="/src/assets/atendimento.svg"
+        alt="Ilustração atendimento"
+        class="w-[520px] max-w-full"
+      />
+    </div>
+
+  </section>
+  
+</Base>
