@@ -1,26 +1,72 @@
 ---
 import Base from "../layouts/Base.astro";
+import Campo from "../components/Campo.astro";
 import Logo from "../components/Logo.astro";
-
 ---
 
-<Base>
-  <section class="w-full flex flex-col items-center pt-10 px-4">
-    <Logo w=150 h=150/>
-
-    <div class="text-center max-w-xl">
-      <p class="text-lg">
-        Olá, <b>clínica</b>. Bem-vinda ao <b>BioTrack</b>!
-      </p>
-      <p class="text-teal-700 font-semibold mt-4 mb-6">Atenção e cuidado a todo momento.</p>
+<Base color="#cfeeea">
+  <div class="max-w-6xl mx-auto px-6 py-10">
+    <!-- top logo + title -->
+    <div class="flex justify-center">
+      <div class="flex items-center gap-4">
+        <Logo w="150" h="150" />
+      </div>
     </div>
 
-    <div class="bg-[#cfeeea] p-6 rounded-md shadow-inner mb-8">
-      <img src="src/assets/med.svg" alt="Ilustração atendimento" class="w-[520px] max-w-full" />
-    </div>
+    <!-- main two-column area -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center mt-32">
+      <!-- left: form -->
+      <div
+        class="flex flex-col items-center lg:items-start text-center lg:text-left px-6"
+      >
+        <form class="w-full max-w-sm flex flex-col items-center gap-6">
+          <h2 class="text-3xl font-semibold text-[#166D6B] mb-4">Clínica</h2>
+          <p class="mb-6 text-zinc-800 text-xl font-semibold">
+            Insira seu token para logar
+          </p>
 
-    <a href="/cadMedico" class="inline-block bg-teal-800 text-white rounded-full px-6 py-3 text-lg shadow hover:opacity-90">
-      Cadastrar Médicos
-    </a>
-  </section>
+          <input
+            type="text"
+            class="w-80 lg:w-96 bg-white rounded-full py-3 px-6 text-lg placeholder-zinc-400 outline-none shadow-sm"
+          />
+
+          <input
+            type="submit"
+            class="bg-[#166D6B] text-white px-6 py-2 rounded-full w-40 hover:opacity-90 transition"
+            value="Login"
+          />
+
+          <p class="mt-6 text-zinc-800 text-center text-lg">
+            É um <span class="font-semibold">médico</span>?
+            <a href="/loginMedico" class="ml-2"
+              >Clique aqui para <span class="font-semibold">logar</span></a
+            >
+          </p>
+        </form>
+
+        <button onclick="window.location.href='/homeClinica'" class="bg-[#166D6B] text-white px-6 py-2 rounded-full w-100 hover:opacity-90 transition">
+          botao provisorio
+          </button> 
+      </div>
+
+      <div class="flex justify-center lg:justify-end">
+        <div class="bg-white p-6 shadow-lg rounded-sm">
+          <img
+            src="src/assets/med.svg"
+            alt="medico e paciente"
+            class="w-4xl h-4xl object-contain"
+          />
+        </div>
+      </div>
+    </div>
+    <p
+      class="text-[12px] text-zinc-600 fixed bottom-4 right-4 max-w-4xl font-bold"
+    >
+      Este sistema segue as diretrizes da Lei Geral de Proteção de Dados (LGPD).
+      Todas as informações inseridas aqui são tratadas de forma segura e
+      confidencial, sendo utilizadas apenas para fins internos e específicos
+      deste serviço, sem qualquer tipo de compartilhamento externo não
+      autorizado.
+    </p>
+  </div>
 </Base>
