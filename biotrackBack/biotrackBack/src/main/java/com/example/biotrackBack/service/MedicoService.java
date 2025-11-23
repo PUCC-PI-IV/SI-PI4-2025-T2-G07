@@ -21,7 +21,6 @@ public class MedicoService {
 
     public Medico criar(MedicoDTO dto) {
 
-
         Optional<Clinica> clinicaOpt = clinicaService.buscarPorId(dto.getClinicaID());
 
         if (clinicaOpt.isEmpty()) {
@@ -45,5 +44,9 @@ public class MedicoService {
     public Optional<Medico> loginMedico(String crm, String senha) {
         return medicoRepository.findByCrm(crm)
                 .filter(m -> m.getSenha().equals(senha));
+    }
+
+    public Optional<Medico> buscarPorId(Integer id) {
+        return medicoRepository.findById(id);
     }
 }
