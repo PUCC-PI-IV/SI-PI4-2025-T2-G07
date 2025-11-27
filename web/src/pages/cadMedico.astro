@@ -5,34 +5,28 @@ import Campo from "../components/Campo.astro";
 
 ---
 <Base title="Cadastro de Médico">
-  <div class="flex min-h-screen">
-    <aside class="bg-[#166D6B] w-100 flex flex-col justify-center items-center text-white p-6">
-    <img src="/src/assets/med.svg" alt="Logo BioTrack" class="object-cover mb-4" />
+  <div class="flex min-h-screen flex-col md:flex-row">
+    <aside class="bg-[#166D6B] w-full md:w-64 lg:w-72 flex flex-col justify-center items-center text-white p-6">
+    <img src="/src/assets/med.svg" alt="Logo BioTrack" class="max-w-full h-auto mb-4" />
     </aside>
 
-    <main class="flex-1 bg-[#FBF6F1] p-8 flex flex-col min-h-screen">
+    <main class="flex-1 bg-[#FBF6F1] p-8 flex flex-col">
 
-      <div class="relative mt-3 flex justify-center items-center">
-        <img 
-        src="/src/assets/logo.png" 
-        alt="Logo BioTrack" 
-        class="object-cover rounded-full mb-4" 
-        width=100
-        height=100
-    />
-    <h1 class="text-7xl font-bold text-[#156669] ml-4" style="font-family: 'Public Sans', sans-serif;">
+      <div class="relative mt-3 flex items-center justify-center">
+        <img src="/src/assets/logo.png" alt="Logo BioTrack" class="w-20 h-20 md:w-24 md:h-24 object-cover rounded-full mb-4 mr-4 max-w-full h-auto" width="100" height="100" />
+    <h1 class="text-3xl md:text-7xl font-bold text-[#156669]" style="font-family: 'Public Sans', sans-serif;">
         BioTrack
     </h1>
       </div>
 
-      <div class="flex justify-center ">
-        <h2 class="text-3xl font-semibold text-[#166D6B] mb-6">Cadastrar Médicos</h2> 
-        <img src="/src/assets/dr.svg" alt="ícone de médico" class="w-12 h-12 ml-4 relative pb-2"/>
+      <div class="flex justify-center items-center">
+        <h2 class="text-xl md:text-3xl font-semibold text-[#166D6B] mb-6">Cadastrar Médicos</h2>
+        <img src="/src/assets/dr.svg" alt="ícone de médico" class="w-8 h-8 md:w-12 md:h-12 ml-4"/>
       </div>
       
       <form>
       <div class="flex flex-col flex-1 gap-8 items-center">
-        <div class="grid grid-cols-2 gap-8 max-w-4xl w-full">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl w-full">
           <div class="flex flex-col gap-6">
             <Campo label="Nome" tipo="text" />
             <Campo label="CRM" tipo="text" />
