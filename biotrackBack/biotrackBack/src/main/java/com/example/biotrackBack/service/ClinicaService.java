@@ -31,6 +31,11 @@ public class ClinicaService {
         return clinicaRepository.findById(id);
     }
 
+    public Optional<Clinica> buscarPorNome(String nome) {
+        return clinicaRepository.findByNome(nome);
+    }
+
+
     // Buscar por token
     public Optional<Clinica> buscarPorToken(String token) {
         return clinicaRepository.findByToken(token);

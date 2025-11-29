@@ -2,7 +2,7 @@ package com.example.biotrackBack.service;
 
 import com.example.biotrackBack.entity.Medico;
 import com.example.biotrackBack.entity.Paciente;
-import com.example.biotrackBack.entity.PacienteDTO;
+import com.example.biotrackBack.dto.PacienteDTO;
 import com.example.biotrackBack.repository.PacienteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

@@ -2,12 +2,11 @@ package com.example.biotrackBack.service;
 
 import com.example.biotrackBack.entity.Clinica;
 import com.example.biotrackBack.entity.Medico;
-import com.example.biotrackBack.entity.MedicoDTO;
+import com.example.biotrackBack.dto.MedicoDTO;
 import com.example.biotrackBack.repository.MedicoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -48,5 +47,8 @@ public class MedicoService {
 
     public Optional<Medico> buscarPorId(Integer id) {
         return medicoRepository.findById(id);
+    }
+    public Optional<Medico> buscarPorCrm(String crm) {
+        return medicoRepository.findByCrm(crm);
     }
 }

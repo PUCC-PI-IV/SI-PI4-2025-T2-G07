@@ -18,7 +18,7 @@ public class ContatoEmergenciaService {
     public ContatoEmergencia salvar(ContatoEmergencia contato) {
         return repository.save(contato);
     }
-    
+
 
     public List<ContatoEmergencia> listarPorPaciente(Integer pacienteID) {
         return repository.findByPaciente_PacienteID(pacienteID);

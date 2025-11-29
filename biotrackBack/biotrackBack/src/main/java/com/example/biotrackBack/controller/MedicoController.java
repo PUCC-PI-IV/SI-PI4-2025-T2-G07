@@ -1,14 +1,10 @@
 package com.example.biotrackBack.controller;
 
-import com.example.biotrackBack.entity.Clinica;
 import com.example.biotrackBack.entity.Medico;
-import com.example.biotrackBack.entity.MedicoDTO;
-import com.example.biotrackBack.service.ClinicaService;
+import com.example.biotrackBack.dto.MedicoDTO;
 import com.example.biotrackBack.service.MedicoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/medico")

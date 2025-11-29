@@ -8,4 +8,6 @@ import java.util.Optional;
 public interface ClinicaRepository extends JpaRepository<Clinica, Integer> {
 
     Optional<Clinica> findByToken(String token);
+    Optional<Clinica> findByNome(String nome);
+
 }

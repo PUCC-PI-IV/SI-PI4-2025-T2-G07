@@ -1,9 +1,9 @@
 package com.example.biotrackBack.controller;
 
-import com.example.biotrackBack.entity.BuscarPacienteDTO;
+import com.example.biotrackBack.dto.BuscarPacienteDTO;
 import com.example.biotrackBack.entity.Paciente;
 import com.example.biotrackBack.entity.Medico;
-import com.example.biotrackBack.entity.PacienteDTO;
+import com.example.biotrackBack.dto.PacienteDTO;
 import com.example.biotrackBack.service.PacienteService;
 import com.example.biotrackBack.service.MedicoService;
 import org.springframework.http.ResponseEntity;

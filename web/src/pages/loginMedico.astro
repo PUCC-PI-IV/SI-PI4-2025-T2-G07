@@ -1,15 +1,15 @@
 ---
-    import Base from '../layouts/Base.astro';
-    import Campo from '../components/Campo.astro';
-    import Logo from '../components/Logo.astro';
+import Base from '../layouts/Base.astro';
+import Campo from '../components/Campo.astro';
+import Logo from '../components/Logo.astro';
 ---
 
 <Base color="#cfeeea">
-    <div class="max-w-6xl mx-auto px-6 py-10">
+  <div class="max-w-6xl mx-auto px-6 py-10">
     <!-- top logo + title -->
     <div class="flex justify-center">
       <div class="flex items-center gap-4">
-        <Logo w=150 h=150 />
+        <Logo w="150" h="150" />
       </div>
     </div>
 
@@ -19,21 +19,32 @@
       <!-- left: form -->
       <div class="flex flex-col items-center lg:items-start text-center lg:text-left px-6">
         
-        <form class="w-full max-w-sm flex flex-col items-center gap-6">
-            <h2 class="text-3xl font-semibold text-[#166D6B] mb-4">Médico</h2>
-        <p class="mb-2 text-zinc-800 text-xl font-semibold">Insira seu CRM</p>
+        <form id="loginForm" class="w-full max-w-sm flex flex-col items-center gap-6">
+          <h2 class="text-3xl font-semibold text-[#166D6B] mb-4">Médico</h2>
+          
+          <p class="mb-2 text-zinc-800 text-xl font-semibold">Insira seu CRM</p>
           <input
             type="text"
+            id="crm"
+            name="crm"
+            placeholder="CRM"
+            required
             class="w-80 lg:w-96 bg-white rounded-full py-3 px-6 text-lg placeholder-zinc-400 outline-none shadow-sm"
           />
-        <p class="mb-2 text-zinc-800 text-xl font-semibold">Insira sua senha</p>
-        <input
+          
+          <p class="mb-2 text-zinc-800 text-xl font-semibold">Insira sua senha</p>
+          <input
             type="password"
+            id="senha"
+            name="senha"
+            placeholder="Senha"
+            required
             class="w-80 lg:w-96 bg-white rounded-full py-3 px-6 text-lg placeholder-zinc-400 outline-none shadow-sm"
           />
+          
           <input
             type="submit"
-            class="bg-[#166D6B] text-white px-6 py-2 rounded-full w-40 hover:opacity-90 transition"
+            class="bg-[#166D6B] text-white px-6 py-2 rounded-full w-40 hover:opacity-90 transition cursor-pointer"
             value="Login"
           />
 
@@ -43,16 +54,67 @@
           </p>
         </form>
 
-       <button onclick="window.location.href='/homeMedico'" class="bg-[#166D6B] text-white px-6 py-2 rounded-full w-100 hover:opacity-90 transition">
-          botao provisorio
-          </button> 
+        
       </div>
 
-      <div class="flex justify-center lg:justify-end ">
-        <div class="bg-white p-6 shadow-lg rounded-sm ">
-          <img src="src/assets/med.svg" alt="medico e paciente" class=" w-4xl h-4xl object-contain" />
+      <div class="flex justify-center lg:justify-end">
+        <div class="bg-white p-6 shadow-lg rounded-sm">
+          <img src="/src/assets/med.svg" alt="medico e paciente" class="w-4xl h-4xl object-contain" />
         </div>
       </div>
     </div>
   </div>
+
+  <script is:inline>
+    window.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("loginForm");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        const crmInput = document.getElementById("crm");
+        const senhaInput = document.getElementById("senha");
+        
+        if (!crmInput || !senhaInput) {
+          console.error("Campos não encontrados no DOM!");
+          return;
+        }
+
+        const crm = crmInput.value.trim();
+        const senha = senhaInput.value.trim();
+
+        if (crm.length === 0 || senha.length === 0) {
+          alert("Por favor, preencha todos os campos.");
+          return;
+        }
+
+        try {
+          const res = await fetch("http://127.0.0.1:8080/auth/loginMedico", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ crm, senha })
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            const jwtToken = data.token;
+            
+            localStorage.setItem("jwtToken", jwtToken);
+            localStorage.setItem("medicoCrm", crm);
+            
+           
+            window.location.href = "/homeMedico";
+          } else {
+            const errorText = await res.text();
+            alert(errorText || "CRM ou senha inválidos.");
+          }
+        } catch (error) {
+          console.error("Erro na requisição:", error);
+          alert("Erro ao conectar com o servidor. Tente novamente.");
+        }
+      });
+    });
+  </script>
 </Base>

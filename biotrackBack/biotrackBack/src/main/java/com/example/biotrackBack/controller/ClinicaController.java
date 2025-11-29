@@ -2,7 +2,9 @@ package com.example.biotrackBack.controller;
 
 import com.example.biotrackBack.entity.Clinica;
 import com.example.biotrackBack.service.ClinicaService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,19 +40,26 @@ public class ClinicaController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // Buscar por token
     @GetMapping("/token/{token}")
-    public ResponseEntity<?> buscarPorToken(@PathVariable String token) {
+    public ResponseEntity<?> buscarPorToken(
+            @PathVariable String token,
+            Authentication authentication) {
+
+        if (authentication == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Autenticação necessária");
+        }
+
+        String nomeClinica = authentication.getName();
+
         return clinicaService.buscarPorToken(token)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
-
-
-    @PostMapping("/login")
-    public ResponseEntity<?> loginClinica(@RequestBody Clinica request) {
-        return clinicaService.loginClinica(request.getToken())
-                .map(ResponseEntity::ok)
+                .map(clinica -> {
+                    if (!clinica.getNome().equals(nomeClinica)) {
+                        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                                .body("Acesso negado");
+                    }
+                    return ResponseEntity.ok(clinica);
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 

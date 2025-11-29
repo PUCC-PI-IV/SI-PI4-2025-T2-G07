@@ -1,37 +1,117 @@
 ---
 import Base from "../layouts/Base.astro";
 import Logo from "../components/Logo.astro";
-
 ---
 
 <Base>
   <section class="w-full flex flex-col items-center pt-10 px-4">
     <div class="flex items-center mb-3">
-    <img 
+      <img 
         src="/src/assets/logo.png" 
         alt="Logo BioTrack" 
         class="object-cover rounded-full mb-4" 
-        width=100
-        height=100
-    />
-    <h1 class="text-7xl font-bold text-[#156669] ml-4" style="font-family: 'Public Sans', sans-serif;">
+        width="100"
+        height="100"
+      />
+      <h1 class="text-7xl font-bold text-[#156669] ml-4" style="font-family: 'Public Sans', sans-serif;">
         BioTrack
-    </h1>
-</div>
+      </h1>
+    </div>
 
     <div class="text-center max-w-xl">
       <p class="text-lg">
-        Olá, <b>Clínica</b>. Bem-vinda ao <b>BioTrack</b>!
+        Olá, <b id="nomeClinica">Carregando...</b>. Bem-vinda ao <b>BioTrack</b>!
       </p>
       <p class="text-teal-700 font-semibold mt-4 mb-6">Atenção e cuidado a todo momento.</p>
     </div>
 
     <div class="bg-[#cfeeea] p-6 rounded-md shadow-inner mb-8">
-      <img src="src/assets/med.svg" alt="Ilustração atendimento" class="w-[520px] max-w-full" />
+      <img src="/src/assets/med.svg" alt="Ilustração atendimento" class="w-[520px] max-w-full" />
     </div>
 
-    <a href="/cadMedico" class="inline-block bg-teal-800 text-white rounded-full px-6 py-3 text-lg shadow hover:opacity-90">
-      Cadastrar Médicos
-    </a>
+    <div class="flex gap-4">
+      <a 
+        href="/cadMedico" 
+        class="inline-block bg-teal-800 text-white rounded-full px-6 py-3 text-lg shadow hover:opacity-90"
+      >
+        Cadastrar Médicos
+      </a>
+
+      <button 
+        id="btnLogout"
+        class="inline-block bg-red-600 text-white rounded-full px-6 py-3 text-lg shadow hover:opacity-90"
+      >
+        Sair
+      </button>
+    </div>
+
+    <div id="errorMessage" class="hidden mt-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+      <span id="errorText"></span>
+    </div>
   </section>
+
+  <script is:inline>
+    window.addEventListener("DOMContentLoaded", async () => {
+      const jwtToken = localStorage.getItem("jwtToken");
+      
+      if (!jwtToken) {
+        alert("Sessão expirada. Faça login novamente.");
+        window.location.href = "/loginClinica";
+        return;
+      }
+
+      try {
+        const response = await fetch("http://127.0.0.1:8080/clinica/token/" + localStorage.getItem("clinicaToken"), {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${jwtToken}`
+          }
+        });
+
+        if (response.ok) {
+          const clinica = await response.json();
+          
+          const nomeElement = document.getElementById("nomeClinica");
+          if (nomeElement) {
+            nomeElement.textContent = clinica.nome;
+          }
+          
+        } else if (response.status === 401 || response.status === 403) {
+          alert("Sessão expirada. Faça login novamente.");
+          localStorage.removeItem("jwtToken");
+          localStorage.removeItem("clinicaToken");
+          window.location.href = "/loginClinica";
+          
+        } else {
+          // Outro erro
+          const errorText = await response.text();
+          showError(errorText || "Erro ao carregar dados da clínica.");
+        }
+        
+      } catch (error) {
+        console.error("Erro na requisição:", error);
+        showError("Erro ao conectar com o servidor.");
+      }
+
+      const btnLogout = document.getElementById("btnLogout");
+      if (btnLogout) {
+        btnLogout.addEventListener("click", () => {
+          localStorage.removeItem("jwtToken");
+          localStorage.removeItem("clinicaToken");
+          window.location.href = "/";
+        });
+      }
+    });
+
+    function showError(message) {
+      const errorDiv = document.getElementById("errorMessage");
+      const errorText = document.getElementById("errorText");
+      
+      if (errorDiv && errorText) {
+        errorText.textContent = message;
+        errorDiv.classList.remove("hidden");
+      }
+    }
+  </script>
 </Base>
