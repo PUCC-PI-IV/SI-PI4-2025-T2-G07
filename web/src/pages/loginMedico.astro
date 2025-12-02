@@ -1,7 +1,7 @@
 ---
-import Base from '../layouts/Base.astro';
-import Campo from '../components/Campo.astro';
-import Logo from '../components/Logo.astro';
+import Base from "../layouts/Base.astro";
+import Campo from "../components/Campo.astro";
+import Logo from "../components/Logo.astro";
 ---
 
 <Base color="#cfeeea">
@@ -15,13 +15,16 @@ import Logo from '../components/Logo.astro';
 
     <!-- main two-column area -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center mt-32">
-       
       <!-- left: form -->
-      <div class="flex flex-col items-center lg:items-start text-center lg:text-left px-6">
-        
-        <form id="loginForm" class="w-full max-w-sm flex flex-col items-center gap-6">
+      <div
+        class="flex flex-col items-center lg:items-start text-center lg:text-left px-6"
+      >
+        <form
+          id="loginForm"
+          class="w-full max-w-sm flex flex-col items-center gap-6"
+        >
           <h2 class="text-3xl font-semibold text-[#166D6B] mb-4">Médico</h2>
-          
+
           <p class="mb-2 text-zinc-800 text-xl font-semibold">Insira seu CRM</p>
           <input
             type="text"
@@ -31,8 +34,10 @@ import Logo from '../components/Logo.astro';
             required
             class="w-80 lg:w-96 bg-white rounded-full py-3 px-6 text-lg placeholder-zinc-400 outline-none shadow-sm"
           />
-          
-          <p class="mb-2 text-zinc-800 text-xl font-semibold">Insira sua senha</p>
+
+          <p class="mb-2 text-zinc-800 text-xl font-semibold">
+            Insira sua senha
+          </p>
           <input
             type="password"
             id="senha"
@@ -41,25 +46,30 @@ import Logo from '../components/Logo.astro';
             required
             class="w-80 lg:w-96 bg-white rounded-full py-3 px-6 text-lg placeholder-zinc-400 outline-none shadow-sm"
           />
-          
+
           <input
+            id="envia"
             type="submit"
             class="bg-[#166D6B] text-white px-6 py-2 rounded-full w-40 hover:opacity-90 transition cursor-pointer"
             value="Login"
           />
-
-          <p class="mt-6 text-zinc-800 text-center text-lg">
-            É uma <span class="font-semibold">clínica</span>?
-            <a href="/loginClinica" class="ml-2">Clique aqui para <span class="font-semibold">logar</span></a> 
-          </p>
         </form>
-
-        
+        <!-- Removed duplicate click handler script to allow the form submit handler to run -->
+        <p class="mt-6 text-zinc-800 text-center text-lg">
+          É uma <span class="font-semibold">clínica</span>?
+          <a href="/loginClinica" class="ml-2"
+            >Clique aqui para <span class="font-semibold">logar</span></a
+          >
+        </p>
       </div>
 
       <div class="flex justify-center lg:justify-end">
         <div class="bg-white p-6 shadow-lg rounded-sm">
-          <img src="/src/assets/med.svg" alt="medico e paciente" class="w-4xl h-4xl object-contain" />
+          <img
+            src="/src/assets/med.svg"
+            alt="medico e paciente"
+            class="w-4xl h-4xl object-contain"
+          />
         </div>
       </div>
     </div>
@@ -71,10 +81,10 @@ import Logo from '../components/Logo.astro';
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        
+
         const crmInput = document.getElementById("crm");
         const senhaInput = document.getElementById("senha");
-        
+
         if (!crmInput || !senhaInput) {
           console.error("Campos não encontrados no DOM!");
           return;
@@ -92,19 +102,19 @@ import Logo from '../components/Logo.astro';
           const res = await fetch("http://127.0.0.1:8080/auth/loginMedico", {
             method: "POST",
             headers: {
-              "Content-Type": "application/json"
+              "Content-Type": "application/json",
             },
-            body: JSON.stringify({ crm, senha })
+            body: JSON.stringify({ crm, senha }),
           });
 
           if (res.ok) {
+            alert("Login realizado com sucesso!");
             const data = await res.json();
             const jwtToken = data.token;
-            
+
             localStorage.setItem("jwtToken", jwtToken);
             localStorage.setItem("medicoCrm", crm);
-            
-           
+
             window.location.href = "/homeMedico";
           } else {
             const errorText = await res.text();

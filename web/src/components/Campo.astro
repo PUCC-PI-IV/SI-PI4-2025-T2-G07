@@ -1,11 +1,13 @@
 ---
-const { label, tipo } = Astro.props;
+const { label, tipo, id, name } = Astro.props;
 ---
 
 <div class="relative w-full mb-10">
   {tipo === 'select' ? ( // ternário para verificar se o tipo é select
     <select
       class="appearance-none peer border-b-2 border-black bg-transparent w-full text-xl focus:border-black outline-none transition-colors duration-300 pt-6 pb-2 leading-5"
+      id={id}
+      name={name}
       required
     >
      <option value=""  class="bg-zinc-600" disabled selected>Selecionar uma opção</option>
@@ -16,18 +18,24 @@ const { label, tipo } = Astro.props;
   ) : tipo === 'date' ? ( //data
     <input
       type="date"
+      id={id}
+      name={name}
       class="peer border-b-2 border-black bg-transparent w-full text-xl focus:border-black outline-none transition-colors duration-300 pt-6 pb-2 leading-5"
       required
     />
   ) : tipo === 'submit' ? ( // confirma
     <input
       type="submit"
+      id={id}
+      name={name}
       class="bg-[#4F999A] hover:bg-[#458a8b] text-white font-semibold py-3 px-8 rounded-full transition w-full"
       value={label}
     />
   ) : ( // se não, renderiza o input normal
     <input
       type={tipo}
+      id={id}
+      name={name}
       placeholder=" "
       class="peer border-b-2 border-black bg-transparent w-full text-xl focus:border-black outline-none transition-colors duration-300 pt-6 pb-2 leading-5"
       required
