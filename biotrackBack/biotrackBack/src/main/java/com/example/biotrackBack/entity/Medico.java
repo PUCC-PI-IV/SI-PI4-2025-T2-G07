@@ -29,6 +29,7 @@ public class Medico {
     @Column(length = 100)
     private String especialidade;
 
+    @Column(name = "dataNascimento")
     private LocalDate dataNascimento;
 
     @Column(length = 100)

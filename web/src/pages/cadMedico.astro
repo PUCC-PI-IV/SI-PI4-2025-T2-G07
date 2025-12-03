@@ -48,19 +48,18 @@ import Campo from "../components/Campo.astro";
         <div class="flex flex-col flex-1 gap-8 items-center">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl w-full">
             <div class="flex flex-col gap-6">
-              <Campo label="Nome" tipo="text" />
-              <Campo label="CRM" tipo="text" />
-              <Campo label="CPF" tipo="text" />
-              <Campo label="Telefone" tipo="text" />
-              <Campo label="Email" tipo="email" />
+              <Campo label="Nome" tipo="text" id = "nome" />
+              <Campo label="CRM" tipo="text" id = "crm" />
+              <Campo label="CPF" tipo="text" id = "cpf" />
+              <Campo label="Email" tipo="email" id = "email" />
             </div>
 
             <div class="flex flex-col gap-6 pt-2">
               <!--segunda coluna -->
-              <Campo label="Data de Nascimento" tipo="date" />
-              <Campo label="Gênero" tipo="select" />
-              <Campo label="Especialidade" tipo="text" />
-              <Campo label="Senha" tipo="password" />
+              <Campo label="Data de Nascimento" tipo="date" id = "data_nasc" />
+              <Campo label="Gênero" tipo="select" id = "genero" />
+              <Campo label="Especialidade" tipo="text" id = "spec" />
+              <Campo label="Senha" tipo="password" id = "senha" />
             </div>
           </div>
 
@@ -77,28 +76,40 @@ import Campo from "../components/Campo.astro";
         </div>
       </form>
       <script>
+        async function getClinicaID() {
+          const token = localStorage.getItem("clinicaToken");
+          const response = await fetch(
+            `http://localhost:8080/clinica/${token}`,
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+          const data = await response.json();
+          return data.id;
+        }
         async function cadastro() {
-          const nome = (document.getElementById("Nome") as HTMLInputElement)
+          const clinicaID = getClinicaID();
+          const nome = (document.getElementById("nome") as HTMLInputElement)
             .value;
-          const crm = (document.getElementById("CRM") as HTMLInputElement)
+          const crm = (document.getElementById("crm") as HTMLInputElement)
             .value;
-          const cpf = (document.getElementById("CPF") as HTMLInputElement)
+          const cpf = (document.getElementById("cpf") as HTMLInputElement)
             .value;
-          const telefone = (
-            document.getElementById("Telefone") as HTMLInputElement
-          ).value;
-          const email = (document.getElementById("Email") as HTMLInputElement)
+          const email = (document.getElementById("email") as HTMLInputElement)
             .value;
           const dataNascimento = (
-            document.getElementById("Data de Nascimento") as HTMLInputElement
+            document.getElementById("data_nasc") as HTMLInputElement
           ).value;
           const genero = (
-            document.getElementById("Gênero") as HTMLSelectElement
+            document.getElementById("genero") as HTMLSelectElement
           ).value;
           const especialidade = (
-            document.getElementById("Especialidade") as HTMLInputElement
+            document.getElementById("spec") as HTMLInputElement
           ).value;
-          const senha = (document.getElementById("Senha") as HTMLInputElement)
+          const senha = (document.getElementById("senha") as HTMLInputElement)
             .value;
 
           const response = await fetch(
@@ -112,11 +123,10 @@ import Campo from "../components/Campo.astro";
                 nome: nome,
                 crm: crm,
                 cpf: cpf,
-                telefone: telefone,
-                email: email,
-                dataNascimento: dataNascimento,
-                genero: genero,
                 especialidade: especialidade,
+                dataNascimento: dataNascimento,
+                email: email,  
+                genero: genero,
                 senha: senha,
               }),
             }
