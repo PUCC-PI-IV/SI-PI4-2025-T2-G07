@@ -112,10 +112,9 @@ import Logo from "../components/Logo.astro";
             alert("Login realizado com sucesso!");
             const data = await res.json();
             const jwtToken = data.token;
-
             localStorage.setItem("jwtToken", jwtToken);
             localStorage.setItem("medicoCrm", crm);
-
+            alert(localStorage.getItem("medicoCrm"));
             window.location.href = "/homeMedico";
           } else {
             const errorText = await res.text();

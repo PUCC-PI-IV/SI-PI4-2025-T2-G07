@@ -5,65 +5,189 @@ import Campo from "../components/Campo.astro";
 
 <Base title="Cadastro de Paciente">
   <div class="flex min-h-screen flex-col md:flex-row">
-
-    <aside class="bg-[#166D6B] w-full md:w-64 lg:w-72 flex flex-col justify-center items-center text-white p-6">
-      <img src="/src/assets/atendimento.svg" alt="Logo BioTrack" class="max-w-full h-auto mb-4" />
+    <aside
+      class="bg-[#166D6B] w-full md:w-64 lg:w-72 flex flex-col justify-center items-center text-white p-6"
+    >
+      <img
+        src="/src/assets/atendimento.svg"
+        alt="Logo BioTrack"
+        class="max-w-full h-auto mb-4"
+      />
     </aside>
 
     <main class="flex-1 bg-[#FBF6F1] p-8 flex flex-col">
-
       <div class="relative mt-8 mb-6 flex items-center justify-center">
-        <img src="/src/assets/logo.png" alt="Logo BioTrack" class="w-20 h-20 md:w-24 md:h-24 object-cover rounded-full mr-4 max-w-full h-auto" />
-        <h1 class="text-3xl md:text-7xl font-bold text-[#166D6B]" style="font-family: 'Public Sans', sans-serif;">Biotrack</h1>
+        <img
+          src="/src/assets/logo.png"
+          alt="Logo BioTrack"
+          class="w-20 h-20 md:w-24 md:h-24 object-cover rounded-full mr-4 max-w-full h-auto"
+        />
+        <h1
+          class="text-3xl md:text-7xl font-bold text-[#166D6B]"
+          style="font-family: 'Public Sans', sans-serif;"
+        >
+          Biotrack
+        </h1>
       </div>
 
       <div class="flex justify-center mb-8 items-center">
-        <h2 class="text-xl md:text-3xl font-semibold text-[#166D6B]">Cadastrar Pacientes</h2>
-        <img src="/src/assets/stethoscope.svg" alt="ícone de estetoscópio" class="w-8 h-8 md:w-12 md:h-12 ml-4"/>
+        <h2 class="text-xl md:text-3xl font-semibold text-[#166D6B]">
+          Cadastrar Pacientes
+        </h2>
+        <img
+          src="/src/assets/stethoscope.svg"
+          alt="ícone de estetoscópio"
+          class="w-8 h-8 md:w-12 md:h-12 ml-4"
+        />
       </div>
-      <form>
-      <div class="flex flex-col flex-1 gap-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full">
-          <!-- dados principais -->
-          <div class="flex flex-col gap-6">
-            <Campo label="Nome" tipo="text" />
-            <Campo label="CPF" tipo="text" />
-            <Campo label="Estado Civil" tipo="text" />
-            <Campo label="Telefone" tipo="text" />
-            <Campo label="Email" tipo="email" />
-          </div>
+      <form method="post" id="cad">
+        <div class="flex flex-col flex-1 gap-8">
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full"
+          >
+            <!-- dados principais -->
+            <div class="flex flex-col gap-6">
+              <Campo label="Nome" tipo="text" id="nome" />
+              <Campo label="CPF" tipo="text" id="cpf" />
+              <Campo label="Estado Civil" tipo="text" id="estado_civil" />
+              <Campo label="Endereço" tipo="text" id="endereco" />
+              <Campo label="Telefone" tipo="text" id="tel" />
+              <Campo label="Email" tipo="email" id="email" />
+            </div>
 
-          <!-- dados complementares -->
-          <div class="flex flex-col gap-6">
-            <Campo label="Data de Nascimento" tipo="date" />
-            <Campo label="Gênero" tipo="select" />
-            <Campo label="Plano de Saúde" tipo="text" />
-            <Campo label="Nacionalidade" tipo="text" />
-          </div>
+            <!-- dados complementares -->
+            <div class="flex flex-col gap-6">
+              <Campo label="Data de Nascimento" tipo="date" id="data_nasc" />
+              <Campo label="Gênero" tipo="select" id="genero" />
+              <Campo label="Plano de Saúde" tipo="text" id="plano" />
+              <Campo label="Nacionalidade" tipo="text" id="nacio" />
+            </div>
 
-          <!-- contato de emergência -->
-          <div class="bg-[#AEE3E3] p-6 rounded-xl">
-            <h3 class="text-xl font-semibold text-[#166D6B] mb-4">Contato de Emergência</h3>
-            <div class="grid gap-4">
-              <Campo label="Nome" tipo="text" />
-              <Campo label="Email" tipo="email" />
-              <Campo label="Grau de Parentesco" tipo="text" />
-              <Campo label="Telefone de contato" tipo="text" />
+            <!-- contato de emergência -->
+            <div class="bg-[#AEE3E3] p-6 rounded-xl">
+              <h3 class="text-xl font-semibold text-[#166D6B] mb-4">
+                Contato de Emergência
+              </h3>
+              <div class="grid gap-4">
+                <Campo label="Nome" tipo="text" id="nomeCtt" />
+                <Campo label="Email" tipo="email" id="emailCtt" />
+                <Campo label="Grau de Parentesco" tipo="text" id="grau" />
+                <Campo label="Telefone de contato" tipo="text" id="telCtt" />
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- botão centralizado -->
-        <div class="flex justify-center">
-          <input
-            type="submit"
-            class="bg-[#4F999A] hover:bg-[#458a8b] text-white font-semibold py-3 px-8 rounded-full transition"
-            value="Cadastrar Paciente"
-            onclick="window.location.href='/busca'"
-          />
+          <!-- botão centralizado -->
+          <div class="flex justify-center">
+            <input
+              type="submit"
+              class="bg-[#4F999A] hover:bg-[#458a8b] text-white font-semibold py-3 px-8 rounded-full transition"
+              value="Cadastrar Paciente"
+            />
+          </div>
         </div>
-      </div>
       </form>
+      <script>
+        async function getMedicoID() {
+          const crm = localStorage.getItem("medicoCrm");
+          const jwtTokenMedico = localStorage.getItem("jwtTokenMedico");
+          const jwtToken = jwtTokenMedico || localStorage.getItem("jwtToken");
+          if (!crm) throw new Error("De algum jeito não tem o crm");
+          if (!jwtToken) throw new Error("No token :c");
+          const response = await fetch(`http://127.0.0.1:8080/medico/${crm}`, {
+            method: "GET",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwtToken}` },
+          });
+          if (!response.ok) throw new Error("Erro ao buscar ID.");
+          const medicoData = await response.json();
+          return medicoData.medicoID;
+        }
+
+        async function cadastro() {
+          try {
+            const medicoID = await getMedicoID();
+            alert(medicoID);
+            const nome = (document.getElementById("nome") as HTMLInputElement).value;
+            const cpf = (document.getElementById("cpf") as HTMLInputElement).value;
+            const estado_civil = (document.getElementById("estado_civil") as HTMLInputElement).value;
+            const endereco = (document.getElementById("endereco") as HTMLInputElement).value;
+            const tel = (document.getElementById("tel") as HTMLInputElement).value;
+            const email = (document.getElementById("email") as HTMLInputElement).value;
+            const data_nasc = (document.getElementById("data_nasc") as HTMLInputElement).value;
+            const genero = (document.getElementById("genero") as HTMLInputElement).value;
+            const plano = (document.getElementById("plano") as HTMLInputElement).value;
+            const nacio = (document.getElementById("nacio") as HTMLInputElement).value;
+            const nomeCtt = (document.getElementById("nomeCtt") as HTMLInputElement).value;
+            const emailCtt = (document.getElementById("emailCtt") as HTMLInputElement).value;
+            const grau = (document.getElementById("grau") as HTMLInputElement).value;
+            const telCtt = (document.getElementById("telCtt") as HTMLInputElement).value;
+
+            const pacienteData = {
+              medicoID: medicoID,
+              nome: nome,
+              cpf: cpf,
+              telefone: tel,
+              email: email,
+              planoDeSaude: plano,
+              genero: genero,
+              estadoCivil: estado_civil,
+              endereco: endereco,
+              nacionalidade: nacio,
+              dataNascimento: data_nasc,
+            };
+
+            const jwtTokenMedico = localStorage.getItem("jwtTokenMedico");
+            const jwtToken = jwtTokenMedico || localStorage.getItem("jwtToken"); //Se não tiver token do médico, tenta pegar o da clínica
+            if (!jwtToken) throw new Error("Sem token");
+
+            const cadPaciente = await fetch("http://127.0.0.1:8080/paciente", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwtToken}` },
+              body: JSON.stringify(pacienteData),
+            });
+            if (!cadPaciente.ok) {
+              const errText = await cadPaciente.text();
+              throw new Error(`Erro: ${cadPaciente.status} ${errText}`);
+            }
+            const pacienteRes = await cadPaciente.json();
+            const pacienteID = pacienteRes.pacienteID;
+            if (!pacienteID) throw new Error("Resposta do backend não contém pacienteID.");
+
+            const contatoBody = {
+              nome: nomeCtt,
+              email: emailCtt,
+              telefone: telCtt,
+              parentesco: grau,
+              paciente: { pacienteID },
+            };
+            console.log("Enviando ContatoEmergencia:", contatoBody);
+            const cadCtt = await fetch("http://127.0.0.1:8080/contatos-emergencia", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${jwtToken}` },
+              body: JSON.stringify(contatoBody),
+            });
+            if (!cadCtt.ok) {
+              const errText = await cadCtt.text();
+              throw new Error(`Falha ao cadastrar contato: ${cadCtt.status} ${errText}`);
+            }
+            alert("Paciente cadastrado.");
+            return true;
+          } catch (error) {
+            console.error("Falha no cadastro:", error);
+            alert(error);
+            return false;
+          }
+        }
+
+        const form = document.getElementById("cad");
+        if (form) {
+          form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const resultado = await cadastro();
+            alert("Resultado do cadastro: " + resultado);
+          });
+        }
+      </script>
     </main>
   </div>
 </Base>

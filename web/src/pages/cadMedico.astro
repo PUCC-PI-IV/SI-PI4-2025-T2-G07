@@ -156,6 +156,8 @@ import Campo from "../components/Campo.astro";
           form.addEventListener("submit", async function (e) {
             e.preventDefault();
             const resultado = await cadastro();
+            var idMedico = resultado.medicoID;
+            localStorage.setItem("medicoID", idMedico);
             alert("Médico cadastrado com ID: " + resultado.medicoID);
           });
         }
