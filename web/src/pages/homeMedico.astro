@@ -68,6 +68,7 @@ import Base from "../layouts/Base.astro";
       const termo = input.value.trim();
       
       if (termo) {
+        var busca = localStorage.setItem("termoBusca", termo);
         window.location.href = `/busca?q=${encodeURIComponent(termo)}`;
       }
     });

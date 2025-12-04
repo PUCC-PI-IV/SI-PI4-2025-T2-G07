@@ -142,6 +142,7 @@ import Base from "../layouts/Base.astro";
       grid.innerHTML = "";
 
       resultados.forEach((resultado) => {
+
         const card = document.createElement("a");
         card.href = `/dashboard?pacienteId=${resultado.pacienteID}`;
         card.className = "no-underline";
@@ -167,6 +168,21 @@ import Base from "../layouts/Base.astro";
             </div>
           </div>
         `;
+        //adicionar id e nome ao localStorage permite carregar na dashboard
+        card.addEventListener('click', () => {
+          try {
+            const pacienteID = resultado.pacienteID;
+            const nome = resultado.nome;
+            if (pacienteID !== undefined && pacienteID !== null) {
+              localStorage.setItem('pacienteID', String(pacienteID));
+            }
+            if (nome !== undefined && nome !== null) {
+              localStorage.setItem('nomePaciente', String(nome));
+            }
+          } catch (err) {
+            console.error('Falha ao salvar paciente no localStorage:', err);
+          }
+        });
 
         grid.appendChild(card);
       });
