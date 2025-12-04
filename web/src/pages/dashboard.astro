@@ -49,7 +49,7 @@ import Base from '../layouts/Base.astro';
   </nav>
 
   <div class="flex justify-center mt-12 h-160">
-    <div class="bg-[#166D6B] shadow-lg p-8 w-4/5">
+    <div class="bg-[#166D6B] shadow-lg p-8 w-4/5 rounded-md">
       <div class="flex justify-between items-center mb-8">
         <input
           type="date"
@@ -62,7 +62,7 @@ import Base from '../layouts/Base.astro';
           <h3 class="text-white text-lg font-semibold text-center mb-3">
             Batimento Cardíaco
           </h3>
-          <div class="bg-white p-4 h-100">
+          <div class="bg-white p-4 h-100 rounded-md">
             <canvas id="heartChart"></canvas>
           </div>
         </div>
@@ -71,7 +71,7 @@ import Base from '../layouts/Base.astro';
           <h3 class="text-white text-lg font-semibold text-center mb-3">
             Glicose
           </h3>
-          <div class="bg-white p-4 h-100">
+          <div class="bg-white p-4 h-100 rounded-md">
             <canvas id="glucoseChart"></canvas>
           </div>
         </div>
@@ -80,7 +80,7 @@ import Base from '../layouts/Base.astro';
           <h3 class="text-white text-lg font-semibold text-center mb-3">
             Pressão Sanguínea
           </h3>
-          <div class="bg-white p-4 h-100">
+          <div class="bg-white p-4 h-100 rounded-md">
             <canvas id="pressureChart"></canvas>
           </div>
         </div>
@@ -110,14 +110,48 @@ import Base from '../layouts/Base.astro';
         return '(contato)';
       }
     }  
+    async function fetchSeries() {
+      const id = new URLSearchParams(location.search).get('pacienteId') || localStorage.getItem('pacienteID'); //pega ou da URL ou do localStorage, garante que sempre tem o id do paciente
+      const jwt = localStorage.getItem('jwtTokenMedico') || localStorage.getItem('jwtToken');
+      if (!id || !jwt) return null;
+      try {
+        const [batResp, gluResp, preResp] = await Promise.all([
+          fetch(`http://127.0.0.1:8080/batimentos/paciente/${encodeURIComponent(id)}`, { headers: { 'Authorization': `Bearer ${jwt}` } }),
+          fetch(`http://127.0.0.1:8080/glicose/paciente/${encodeURIComponent(id)}`, { headers: { 'Authorization': `Bearer ${jwt}` } }),
+          fetch(`http://127.0.0.1:8080/pressao/paciente/${encodeURIComponent(id)}`, { headers: { 'Authorization': `Bearer ${jwt}` } }),
+        ]);
+        if (!batResp.ok || !gluResp.ok || !preResp.ok) {
+          console.warn('Falha ao buscar séries:', batResp.status, gluResp.status, preResp.status);
+          return null;
+        }
+        const [bat, glu, pre] = await Promise.all([batResp.json(), gluResp.json(), preResp.json()]);
+        return {
+          batVals: Array.isArray(bat) ? bat.map(x => x.valor) : [], //mapeando valores
+          gluVals: Array.isArray(glu) ? glu.map(x => x.valor) : [],
+          preSist: Array.isArray(pre) ? pre.map(x => x.sistolica) : [],
+        };
+      } catch (e) {
+        console.error('Erro ao buscar séries do paciente:', e);
+        return null;
+      }
+    }
     (async function () {
       try {
         const name = localStorage.getItem('nomePaciente') || '(nome)';
         const contato = await getContato();
+        const series = await fetchSeries();
         const nameEl = document.getElementById('patientName');
         const contatoEl = document.getElementById('emergencyContact');
         if (nameEl) nameEl.textContent = name;
         if (contatoEl) contatoEl.textContent = contato;
+        if (series) {
+          const chartData = series ?? { batVals: [], gluVals: [], preSist: [] };
+          const fn = window['renderChartsWithData'];
+          if (typeof fn === 'function') {
+            // @ts-expect-error renderChartsWithData is defined in plain JS and its param typing is not available here
+            fn(chartData);
+          }
+        }
       } catch (e) {
         console.warn('localStorage unavailable:', e);
       }

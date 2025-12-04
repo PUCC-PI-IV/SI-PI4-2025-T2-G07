@@ -7,7 +7,7 @@ public class ContatoEmergencia {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Integer contatoID;
 
     private String nome;
     private String email;
@@ -20,7 +20,7 @@ public class ContatoEmergencia {
 
     public ContatoEmergencia() {}
 
-    public Integer getId() { return id; }
+    public Integer getContatoID() { return contatoID; }
 
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }

@@ -21,7 +21,7 @@ public class ContatoEmergenciaController {
         return service.salvar(contato);
     }
 
-    @GetMapping("/paciente/{id}")
+    @GetMapping("/paciente/{pacienteID}")
     public List<ContatoEmergencia> listarPorPaciente(@PathVariable Integer pacienteID) {
         return service.listarPorPaciente(pacienteID);
     }

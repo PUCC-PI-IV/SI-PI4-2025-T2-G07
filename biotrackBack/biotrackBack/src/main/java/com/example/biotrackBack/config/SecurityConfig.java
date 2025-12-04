@@ -31,7 +31,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/auth/loginMedico",
                                 "/auth/loginClinica",
-                                "/clinica/token/**"
+                                "/clinica/token/**",
+                                "/contatos-emergencia/paciente/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
