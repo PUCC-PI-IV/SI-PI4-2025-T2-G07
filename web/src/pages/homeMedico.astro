@@ -31,11 +31,14 @@ import Base from "../layouts/Base.astro";
 
     <!-- Search + Button -->
     <div class="w-full flex flex-col items-center">
-      <input
-        type="search"
-        placeholder="Digite o nome do paciente"
-        class="w-80 lg:w-[420px] bg-[#cfeeea] rounded-full py-3 px-6 text-lg placeholder-zinc-700 outline-none text-center"
-      />
+      <form id="searchForm" class="w-full flex flex-col items-center">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Digite o nome do paciente"
+          class="w-80 lg:w-[420px] bg-[#cfeeea] rounded-full py-3 px-6 text-lg placeholder-zinc-700 outline-none text-center"
+        />
+      </form>
 
       <a 
         href="/cadPaciente"
@@ -56,4 +59,17 @@ import Base from "../layouts/Base.astro";
 
   </section>
   
+  <script>
+    const form = document.getElementById('searchForm') as HTMLFormElement;
+    const input = document.getElementById('searchInput') as HTMLInputElement;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const termo = input.value.trim();
+      
+      if (termo) {
+        window.location.href = `/busca?q=${encodeURIComponent(termo)}`;
+      }
+    });
+  </script>
 </Base>

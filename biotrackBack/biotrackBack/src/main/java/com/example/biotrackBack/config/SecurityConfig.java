@@ -22,7 +22,7 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource())) // AQUI
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(cs -> cs.disable())
                 .sessionManagement(sess -> sess.disable())
                 .formLogin(form -> form.disable())
@@ -39,7 +39,8 @@ public class SecurityConfig {
 
         return http.build();
     }
-    /* 
+
+    /*
     testes com 100% permissao(origens, headers, metodos)
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -53,9 +54,10 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", config);
 
         return source;
-    }*/
+    }
+    */
 
-     // CORS CONFIGURADO AQUI
+    // CORS CONFIGURADO AQUI
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();

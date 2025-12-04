@@ -1,21 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
-import Logo from "../components/Logo.astro";
-
-// Simulação de dados - em produção viria de uma API/banco
-const resultados = Array(8).fill({
-  nome: "Nome",
-  cpf: "CPF",
-  planoSaude: "Plano de Saúde",
-});
-
-const termoBuscado = "termo buscado";
 ---
 
 <Base>
   <section class="w-full flex flex-col items-center pt-10 px-4 pb-12">
-    <!-- topo -->
     <div class="flex items-center mb-3">
+      <button
+        onclick="window.location.href = '/homeMedico'"
+        class="absolute left-0 top-1/2 -translate-y-1/2 bg-[#156669] hover:bg-[#124d4b] text-white rounded-full p-3 transition shadow-md ml-10"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </button>
+
       <img
         src="/src/assets/logo.png"
         alt="Logo BioTrack"
@@ -31,65 +29,176 @@ const termoBuscado = "termo buscado";
       </h1>
     </div>
 
-    <!-- título -->
     <div class="text-center mt-6 mb-8">
       <h1 class="text-xl text-gray-800">
-        Resultados para a busca: <span class="font-semibold italic"
-          >{termoBuscado}</span
-        >
+        Resultados para a busca: <span class="font-semibold italic" id="termoDisplay"></span>
       </h1>
     </div>
 
-    <!-- grid responsivo centralizado -->
-    <div
-      class="grid gap-6 w-full max-w-7xl mx-auto"
-      style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));"
-    >
-      {
-        resultados.map((resultado) => (
-        <a href="/dashboard" class="no-underline">
-          <div
-            class="border-2
-         rounded-xl
-          p-4
-           bg-whit
-           e shadow
-            hover:shadow-lg 
-            transition-shadow
-             aspect-square 
-             flex 
-             flex-col 
-             justify-center
-              items-center border-[#156669] bg-[#F5F5F5]"
-          >
-            <div class="space-y-2 text-center">
-              <div>
-                <p class="text-sm text-gray-700 font-medium">Nome</p>
-                <hr class="mb-1 border-[#156669]" />
-              </div>
-              <div>
-                <p class="text-sm text-gray-700 font-medium">CPF</p>
-                <hr class="mb-1 border-[#156669]" />
-              </div>
-              <div>
-                <p class="text-sm text-gray-700 font-medium">Plano de Saúde</p>
-                <hr class="mb-1 border-[#156669]" />
-              </div>
-            </div>
-          </div>
-        </a>
-          
-        ))
-      }
+    <div id="loadingContainer" class="text-center text-gray-600 mt-8">
+      <p class="text-lg">Buscando pacientes...</p>
     </div>
 
-    <!-- botão -->
+    <div id="erroContainer" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 max-w-md"></div>
+
+    <div id="semResultadosContainer" class="hidden text-center text-gray-600 mt-8">
+      <p class="text-lg">Nenhum paciente encontrado</p>
+    </div>
+
+    <div
+      id="resultadosGrid"
+      class="hidden grid gap-6 w-1/6 mx-auto"
+      style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));"
+    >
+    </div>
+
     <div class="flex justify-center mt-8">
       <button
-        class="bg-[#4F999A] hover:bg-[#458a8b] text-white font-semibold py-3 px-8 rounded-full transition shadow-md"
+        id="mostrarMais"
+        class="hidden bg-[#4F999A] hover:bg-[#458a8b] text-white font-semibold py-3 px-8 rounded-full transition shadow-md"
       >
         Mostrar mais
       </button>
     </div>
   </section>
+
+  
+  <script>
+    async function getMedicoID() {
+      const crm = localStorage.getItem("medicoCrm");
+      const jwtTokenMedico = localStorage.getItem("jwtTokenMedico");
+      const jwtToken = jwtTokenMedico || localStorage.getItem("jwtToken");
+      
+      if (!crm) throw new Error("CRM não encontrado");
+      if (!jwtToken) throw new Error("Token não encontrado");
+      
+      const response = await fetch(`http://127.0.0.1:8080/medico/${crm}`, {
+        method: "GET",
+        headers: { 
+          "Content-Type": "application/json", 
+          Authorization: `Bearer ${jwtToken}` 
+        },
+      });
+      
+      if (!response.ok) throw new Error("Erro ao buscar ID do médico");
+      
+      const medicoData = await response.json();
+      return medicoData.medicoID;
+    }
+
+    async function buscarPacientes(termo: string) {
+      const jwtTokenMedico = localStorage.getItem("jwtTokenMedico");
+      const jwtToken = jwtTokenMedico || localStorage.getItem("jwtToken");
+      
+      if (!jwtToken) throw new Error("Token não encontrado");
+      
+      const medicoID = await getMedicoID();
+      
+      const response = await fetch('http://127.0.0.1:8080/paciente/buscar', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${jwtToken}`
+        },
+        body: JSON.stringify({
+          nome: termo,
+          medicoID: medicoID
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Erro ao buscar pacientes');
+      }
+
+      return await response.json();
+    }
+
+    function renderizarResultados(resultados: any[]) {
+      const grid = document.getElementById('resultadosGrid');
+      if (!grid) return;
+
+      grid.innerHTML = '';
+
+      resultados.forEach((resultado) => {
+        const card = document.createElement('a');
+        card.href = `/dashboard?pacienteId=${resultado.pacienteID}`;
+        card.className = 'no-underline';
+        
+        card.innerHTML = `
+          <div class="border-2 rounded-xl p-6 bg-white shadow hover:shadow-lg transition-shadow aspect-square flex flex-col justify-center items-start border-[#156669]">
+            <div class="space-y-3 w-full">
+              <div>
+                <p class="text-xs text-gray-600 mb-1">Nome</p>
+                <p class="text-sm text-gray-900 font-medium truncate">${resultado.nome}</p>
+                <hr class="border-[#156669] mt-2" />
+              </div>
+              <div>
+                <p class="text-xs text-gray-600 mb-1">CPF</p>
+                <p class="text-sm text-gray-900 font-medium">${resultado.cpf}</p>
+                <hr class="border-[#156669] mt-2" />
+              </div>
+              <div>
+                <p class="text-xs text-gray-600 mb-1">Plano de Saúde</p>
+                <p class="text-sm text-gray-900 font-medium truncate">${resultado.planoDeSaude || 'Sem plano'}</p>
+                <hr class="border-[#156669] mt-2" />
+              </div>
+            </div>
+          </div>
+        `;
+        
+        grid.appendChild(card);
+      });
+    }
+
+    async function realizarBusca() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const termo = urlParams.get('q') || '';
+
+      const termoDisplay = document.getElementById('termoDisplay');
+      const loadingContainer = document.getElementById('loadingContainer');
+      const semResultadosContainer = document.getElementById('semResultadosContainer');
+      const resultadosGrid = document.getElementById('resultadosGrid');
+      const erroContainer = document.getElementById('erroContainer');
+      const mostrarMaisBtn = document.getElementById('mostrarMais');
+
+      if (termoDisplay) termoDisplay.textContent = termo;
+
+      if (!termo) {
+        if (loadingContainer) loadingContainer.classList.add('hidden');
+        if (semResultadosContainer) {
+          semResultadosContainer.classList.remove('hidden');
+          semResultadosContainer.querySelector('p')!.textContent = 'Digite um termo para buscar';
+        }
+        return;
+      }
+
+      try {
+        const resultados = await buscarPacientes(termo);
+
+        if (loadingContainer) loadingContainer.classList.add('hidden');
+
+        if (resultados.length === 0) {
+          if (semResultadosContainer) semResultadosContainer.classList.remove('hidden');
+        } else {
+          if (resultadosGrid) {
+            resultadosGrid.classList.remove('hidden');
+            renderizarResultados(resultados);
+          }
+          
+          if (mostrarMaisBtn && resultados.length > 8) {
+            mostrarMaisBtn.classList.remove('hidden');
+          }
+        }
+      } catch (error) {
+        console.error('Erro na busca:', error);
+        if (loadingContainer) loadingContainer.classList.add('hidden');
+        if (erroContainer) {
+          erroContainer.textContent = error instanceof Error ? error.message : 'Erro ao buscar pacientes';
+          erroContainer.classList.remove('hidden');
+        }
+      }
+    }
+
+    realizarBusca();
+  </script>
 </Base>

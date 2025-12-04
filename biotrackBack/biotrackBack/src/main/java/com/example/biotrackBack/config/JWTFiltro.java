@@ -43,7 +43,8 @@ public class JWTFiltro extends OncePerRequestFilter {
             String role = claims.get("role", String.class);
 
             var auth = new UsernamePasswordAuthenticationToken(
-                    subject, null,
+                    subject,
+                    null,
                     List.of(new SimpleGrantedAuthority(role))
             );
 
