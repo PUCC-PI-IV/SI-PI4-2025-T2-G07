@@ -30,7 +30,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/auth/loginMedico",
-                                "/auth/loginClinica"
+                                "/auth/loginClinica",
+                                "/clinica/token/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
@@ -47,8 +48,8 @@ public class SecurityConfig {
         config.addAllowedOrigin("http://localhost:6969");
         config.addAllowedOrigin("http://127.0.0.1:6969");
 
-        config.addAllowedMethod("*"); // GET, POST, PUT, DELETE...
-        config.addAllowedHeader("*");
+        config.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(java.util.List.of("*"));
         config.setAllowCredentials(true); // permite cookies/header Authorization
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

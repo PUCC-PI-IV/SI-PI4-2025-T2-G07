@@ -48,18 +48,18 @@ import Campo from "../components/Campo.astro";
         <div class="flex flex-col flex-1 gap-8 items-center">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl w-full">
             <div class="flex flex-col gap-6">
-              <Campo label="Nome" tipo="text" id = "nome" />
-              <Campo label="CRM" tipo="text" id = "crm" />
-              <Campo label="CPF" tipo="text" id = "cpf" />
-              <Campo label="Email" tipo="email" id = "email" />
+              <Campo label="Nome" tipo="text" id="nome" />
+              <Campo label="CRM" tipo="text" id="crm" />
+              <Campo label="CPF" tipo="text" id="cpf" />
+              <Campo label="Email" tipo="email" id="email" />
             </div>
 
             <div class="flex flex-col gap-6 pt-2">
               <!--segunda coluna -->
-              <Campo label="Data de Nascimento" tipo="date" id = "data_nasc" />
-              <Campo label="Gênero" tipo="select" id = "genero" />
-              <Campo label="Especialidade" tipo="text" id = "spec" />
-              <Campo label="Senha" tipo="password" id = "senha" />
+              <Campo label="Data de Nascimento" tipo="date" id="data_nasc" />
+              <Campo label="Gênero" tipo="select" id="genero" />
+              <Campo label="Especialidade" tipo="text" id="spec" />
+              <Campo label="Senha" tipo="password" id="senha" />
             </div>
           </div>
 
@@ -69,29 +69,44 @@ import Campo from "../components/Campo.astro";
                 type="submit"
                 class="bg-[#4F999A] hover:bg-[#458a8b] text-white font-semibold py-3 px-8 rounded-full transition"
                 value="Cadastrar Médico"
-                onclick="cadastro();"
-                />
+              />
             </a>
           </div>
         </div>
       </form>
       <script>
         async function getClinicaID() {
-          const token = localStorage.getItem("clinicaToken");
+          const clinicaToken = localStorage.getItem("clinicaToken");
+          const jwt = localStorage.getItem("jwtToken");
+
+          if (!clinicaToken) {
+            throw new Error("Token não encontrado.");
+          }
+
+          const headers: Record<string, string> = {
+            "Content-Type": "application/json",
+          };
+          if (jwt) headers.Authorization = `Bearer ${jwt}`;
+
           const response = await fetch(
-            `http://localhost:8080/clinica/${token}`,
+            `http://127.0.0.1:8080/clinica/token/${clinicaToken}`,
             {
               method: "GET",
-              headers: {
-                "Content-Type": "application/json",
-              },
+              headers,
             }
           );
+
+          if (!response.ok) {
+            const txt = await response.text();
+            throw new Error("Erro: " + (txt || response.status));
+          }
+
           const data = await response.json();
-          return data.id;
+          return data.clinicaID;
         }
+
         async function cadastro() {
-          const clinicaID = getClinicaID();
+          const clinicaID = await getClinicaID();
           const nome = (document.getElementById("nome") as HTMLInputElement)
             .value;
           const crm = (document.getElementById("crm") as HTMLInputElement)
@@ -111,27 +126,38 @@ import Campo from "../components/Campo.astro";
           ).value;
           const senha = (document.getElementById("senha") as HTMLInputElement)
             .value;
-
-          const response = await fetch(
-            "http://localhost:8080/medico",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                nome: nome,
-                crm: crm,
-                cpf: cpf,
-                especialidade: especialidade,
-                dataNascimento: dataNascimento,
-                email: email,  
-                genero: genero,
-                senha: senha,
-              }),
-            }
-          );
+          alert(clinicaID);
+          const dados = {
+            clinicaID: clinicaID,
+            nome: nome,
+            crm: crm,
+            cpf: cpf,
+            especialidade: especialidade,
+            dataNascimento: dataNascimento,
+            email: email,
+            genero: genero,
+            senha: senha,
+          };
+          alert(JSON.stringify(dados));
+          const jwt = localStorage.getItem("jwtToken");
+          const response = await fetch("http://127.0.0.1:8080/medico", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(jwt ? { Authorization: `Bearer ${jwt}` } : {}),
+            },
+            body: JSON.stringify(dados),
+          });
           return response.json();
+        }
+
+        const form = document.getElementById("cad") as HTMLFormElement | null; //previnindo erro de null
+        if (form) {
+          form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const resultado = await cadastro();
+            alert("Médico cadastrado com ID: " + resultado.medicoID);
+          });
         }
       </script>
     </main>
