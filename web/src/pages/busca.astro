@@ -7,7 +7,7 @@ import Base from "../layouts/Base.astro";
     <div class="flex items-center mb-3">
       <button
         onclick="window.location.href = '/homeMedico'"
-        class="absolute left-0 top-1/2 -translate-y-1/2 bg-[#156669] hover:bg-[#124d4b] text-white rounded-full p-3 transition shadow-md ml-10"
+        class="absolute left-4 md:left-6 lg:left-6 top-1/2 -translate-y-1/2 bg-[#156669] hover:bg-[#124d4b] text-white rounded-full p-3 transition shadow-md"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M19 12H5M12 19l-7-7 7-7"/>
@@ -47,8 +47,12 @@ import Base from "../layouts/Base.astro";
 
     <div
       id="resultadosGrid"
-      class="hidden grid gap-6 w-1/6 mx-auto"
-      style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));"
+      class="hidden grid gap-6 w-full px-6 md:px-10 lg:px-16 mx-auto ml-auto
+       grid-cols-1 
+       sm:grid-cols-2
+        md:grid-cols-
+         lg:grid-cols-4 
+         xl:grid-cols-5"
     >
     </div>
 
@@ -85,7 +89,7 @@ import Base from "../layouts/Base.astro";
       const medicoData = await response.json();
       return medicoData.medicoID;
     }
-
+    
     async function buscarPacientes(termo: string) {
       const jwtTokenMedico = localStorage.getItem("jwtTokenMedico");
       const jwtToken = jwtTokenMedico || localStorage.getItem("jwtToken");
@@ -153,6 +157,8 @@ import Base from "../layouts/Base.astro";
     async function realizarBusca() {
       const urlParams = new URLSearchParams(window.location.search);
       const termo = urlParams.get('q') || '';
+      const busca = localStorage.getItem('termoBusca') || '';
+      const termoAtual = (termo && termo.trim()) ? termo.trim() : busca;
 
       const termoDisplay = document.getElementById('termoDisplay');
       const loadingContainer = document.getElementById('loadingContainer');
@@ -161,9 +167,13 @@ import Base from "../layouts/Base.astro";
       const erroContainer = document.getElementById('erroContainer');
       const mostrarMaisBtn = document.getElementById('mostrarMais');
 
-      if (termoDisplay) termoDisplay.textContent = termo;
+      // Persist only non-empty terms; prefer existing stored value when URL param is empty
+      if (termoAtual && localStorage.getItem('termoBusca') !== termoAtual) {
+        localStorage.setItem('termoBusca', termoAtual);
+      }
+      if (termoDisplay) termoDisplay.textContent = termoAtual || '';
 
-      if (!termo) {
+      if (!termoAtual) {
         if (loadingContainer) loadingContainer.classList.add('hidden');
         if (semResultadosContainer) {
           semResultadosContainer.classList.remove('hidden');
@@ -173,7 +183,7 @@ import Base from "../layouts/Base.astro";
       }
 
       try {
-        const resultados = await buscarPacientes(termo);
+        const resultados = await buscarPacientes(termoAtual);
 
         if (loadingContainer) loadingContainer.classList.add('hidden');
 
