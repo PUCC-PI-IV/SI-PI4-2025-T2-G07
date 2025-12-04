@@ -9,8 +9,18 @@ import Base from "../layouts/Base.astro";
         onclick="window.location.href = '/homeMedico'"
         class="absolute left-4 md:left-6 lg:left-6 top-1/2 -translate-y-1/2 bg-[#156669] hover:bg-[#124d4b] text-white rounded-full p-3 transition shadow-md"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M19 12H5M12 19l-7-7 7-7"></path>
         </svg>
       </button>
 
@@ -31,7 +41,9 @@ import Base from "../layouts/Base.astro";
 
     <div class="text-center mt-6 mb-8">
       <h1 class="text-xl text-gray-800">
-        Resultados para a busca: <span class="font-semibold italic" id="termoDisplay"></span>
+        Resultados para a busca: <span
+          class="font-semibold italic"
+          id="termoDisplay"></span>
       </h1>
     </div>
 
@@ -39,19 +51,26 @@ import Base from "../layouts/Base.astro";
       <p class="text-lg">Buscando pacientes...</p>
     </div>
 
-    <div id="erroContainer" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 max-w-md"></div>
+    <div
+      id="erroContainer"
+      class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 max-w-md"
+    >
+    </div>
 
-    <div id="semResultadosContainer" class="hidden text-center text-gray-600 mt-8">
+    <div
+      id="semResultadosContainer"
+      class="hidden text-center text-gray-600 mt-8"
+    >
       <p class="text-lg">Nenhum paciente encontrado</p>
     </div>
 
     <div
       id="resultadosGrid"
       class="hidden grid gap-6 w-full px-6 md:px-10 lg:px-16 mx-auto ml-auto
-       grid-cols-1 
+       grid-cols-1
        sm:grid-cols-2
         md:grid-cols-
-         lg:grid-cols-4 
+         lg:grid-cols-4
          xl:grid-cols-5"
     >
     </div>
@@ -66,68 +85,67 @@ import Base from "../layouts/Base.astro";
     </div>
   </section>
 
-  
   <script>
     async function getMedicoID() {
       const crm = localStorage.getItem("medicoCrm");
       const jwtTokenMedico = localStorage.getItem("jwtTokenMedico");
       const jwtToken = jwtTokenMedico || localStorage.getItem("jwtToken");
-      
+
       if (!crm) throw new Error("CRM não encontrado");
       if (!jwtToken) throw new Error("Token não encontrado");
-      
+
       const response = await fetch(`http://127.0.0.1:8080/medico/${crm}`, {
         method: "GET",
-        headers: { 
-          "Content-Type": "application/json", 
-          Authorization: `Bearer ${jwtToken}` 
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${jwtToken}`,
         },
       });
-      
+
       if (!response.ok) throw new Error("Erro ao buscar ID do médico");
-      
+
       const medicoData = await response.json();
       return medicoData.medicoID;
     }
-    
+
     async function buscarPacientes(termo: string) {
       const jwtTokenMedico = localStorage.getItem("jwtTokenMedico");
       const jwtToken = jwtTokenMedico || localStorage.getItem("jwtToken");
-      
+
       if (!jwtToken) throw new Error("Token não encontrado");
-      
+
       const medicoID = await getMedicoID();
-      
-      const response = await fetch('http://127.0.0.1:8080/paciente/buscar', {
-        method: 'POST',
+
+      const response = await fetch("http://127.0.0.1:8080/paciente/buscar", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${jwtToken}`
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${jwtToken}`,
         },
         body: JSON.stringify({
           nome: termo,
-          medicoID: medicoID
-        })
+          medicoID: medicoID,
+        }),
       });
 
       if (!response.ok) {
-        throw new Error('Erro ao buscar pacientes');
+        throw new Error("Erro ao buscar pacientes");
       }
 
       return await response.json();
     }
 
     function renderizarResultados(resultados: any[]) {
-      const grid = document.getElementById('resultadosGrid');
+      const grid = document.getElementById("resultadosGrid");
       if (!grid) return;
 
-      grid.innerHTML = '';
+      grid.innerHTML = "";
 
       resultados.forEach((resultado) => {
-        const card = document.createElement('a');
+        const card = document.createElement("a");
         card.href = `/dashboard?pacienteId=${resultado.pacienteID}`;
-        card.className = 'no-underline';
-        
+        card.className = "no-underline";
+
         card.innerHTML = `
           <div class="border-2 rounded-xl p-6 bg-white shadow hover:shadow-lg transition-shadow aspect-square flex flex-col justify-center items-start border-[#156669]">
             <div class="space-y-3 w-full">
@@ -143,41 +161,44 @@ import Base from "../layouts/Base.astro";
               </div>
               <div>
                 <p class="text-xs text-gray-600 mb-1">Plano de Saúde</p>
-                <p class="text-sm text-gray-900 font-medium truncate">${resultado.planoDeSaude || 'Sem plano'}</p>
+                <p class="text-sm text-gray-900 font-medium truncate">${resultado.planoDeSaude || "Sem plano"}</p>
                 <hr class="border-[#156669] mt-2" />
               </div>
             </div>
           </div>
         `;
-        
+
         grid.appendChild(card);
       });
     }
 
     async function realizarBusca() {
       const urlParams = new URLSearchParams(window.location.search);
-      const termo = urlParams.get('q') || '';
-      const busca = localStorage.getItem('termoBusca') || '';
-      const termoAtual = (termo && termo.trim()) ? termo.trim() : busca;
+      const termo = urlParams.get("q") || "";
+      const busca = localStorage.getItem("termoBusca") || "";
+      const termoAtual = termo && termo.trim() ? termo.trim() : busca;
 
-      const termoDisplay = document.getElementById('termoDisplay');
-      const loadingContainer = document.getElementById('loadingContainer');
-      const semResultadosContainer = document.getElementById('semResultadosContainer');
-      const resultadosGrid = document.getElementById('resultadosGrid');
-      const erroContainer = document.getElementById('erroContainer');
-      const mostrarMaisBtn = document.getElementById('mostrarMais');
+      const termoDisplay = document.getElementById("termoDisplay");
+      const loadingContainer = document.getElementById("loadingContainer");
+      const semResultadosContainer = document.getElementById(
+        "semResultadosContainer"
+      );
+      const resultadosGrid = document.getElementById("resultadosGrid");
+      const erroContainer = document.getElementById("erroContainer");
+      const mostrarMaisBtn = document.getElementById("mostrarMais");
 
       // Persist only non-empty terms; prefer existing stored value when URL param is empty
-      if (termoAtual && localStorage.getItem('termoBusca') !== termoAtual) {
-        localStorage.setItem('termoBusca', termoAtual);
+      if (termoAtual && localStorage.getItem("termoBusca") !== termoAtual) {
+        localStorage.setItem("termoBusca", termoAtual);
       }
-      if (termoDisplay) termoDisplay.textContent = termoAtual || '';
+      if (termoDisplay) termoDisplay.textContent = termoAtual || "";
 
       if (!termoAtual) {
-        if (loadingContainer) loadingContainer.classList.add('hidden');
+        if (loadingContainer) loadingContainer.classList.add("hidden");
         if (semResultadosContainer) {
-          semResultadosContainer.classList.remove('hidden');
-          semResultadosContainer.querySelector('p')!.textContent = 'Digite um termo para buscar';
+          semResultadosContainer.classList.remove("hidden");
+          semResultadosContainer.querySelector("p")!.textContent =
+            "Digite um termo para buscar";
         }
         return;
       }
@@ -185,26 +206,28 @@ import Base from "../layouts/Base.astro";
       try {
         const resultados = await buscarPacientes(termoAtual);
 
-        if (loadingContainer) loadingContainer.classList.add('hidden');
+        if (loadingContainer) loadingContainer.classList.add("hidden");
 
         if (resultados.length === 0) {
-          if (semResultadosContainer) semResultadosContainer.classList.remove('hidden');
+          if (semResultadosContainer)
+            semResultadosContainer.classList.remove("hidden");
         } else {
           if (resultadosGrid) {
-            resultadosGrid.classList.remove('hidden');
+            resultadosGrid.classList.remove("hidden");
             renderizarResultados(resultados);
           }
-          
+
           if (mostrarMaisBtn && resultados.length > 8) {
-            mostrarMaisBtn.classList.remove('hidden');
+            mostrarMaisBtn.classList.remove("hidden");
           }
         }
       } catch (error) {
-        console.error('Erro na busca:', error);
-        if (loadingContainer) loadingContainer.classList.add('hidden');
+        console.error("Erro na busca:", error);
+        if (loadingContainer) loadingContainer.classList.add("hidden");
         if (erroContainer) {
-          erroContainer.textContent = error instanceof Error ? error.message : 'Erro ao buscar pacientes';
-          erroContainer.classList.remove('hidden');
+          erroContainer.textContent =
+            error instanceof Error ? error.message : "Erro ao buscar pacientes";
+          erroContainer.classList.remove("hidden");
         }
       }
     }
