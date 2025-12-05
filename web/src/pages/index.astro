@@ -87,7 +87,15 @@ import Logo from "../components/Logo.astro";
           return;
         }
 
-        const token = tokenInput.value.trim();
+        
+        const tokenRaw = tokenInput.value || "";
+        const token = tokenRaw.trim();
+        
+    
+        if (token.length < 3) {
+          alert("Por favor, insira um token válido.");
+          return;
+        }
 
         if (token.length === 0) {
           alert("Por favor, insira um token válido.");
@@ -109,6 +117,7 @@ import Logo from "../components/Logo.astro";
             
             localStorage.setItem("jwtToken", jwtToken);
             alert(jwtToken + " armazenado com sucesso.");
+        
             localStorage.setItem("clinicaToken", token);
             
             window.location.href = "/homeClinica";

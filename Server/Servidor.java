@@ -53,13 +53,14 @@ public class Servidor {
             exchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
             exchange.getResponseHeaders().add("Access-Control-Allow-Headers", "*");
             exchange.getResponseHeaders().add("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-            if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+            //adiciona headers permitidos para o CORS
+            if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) { //se for OPTIONS, envia resposta 204(No Content)
                 exchange.sendResponseHeaders(204, -1);
                 return;
             }
 
             String dateStr = null;
-            if ("GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+            if ("GET".equalsIgnoreCase(exchange.getRequestMethod())) { 
                 String query = exchange.getRequestURI().getQuery();
                 if (query != null) {
                     for (String part : query.split("&")) {

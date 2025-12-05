@@ -21,6 +21,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
+
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(cs -> cs.disable())
@@ -29,43 +30,50 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/auth/loginMedico",
-                                "/auth/loginClinica",
+                                "/auth/**",
                                 "/clinica/token/**",
-                                "/contatos-emergencia/paciente/**"
-                        ).permitAll()
-                        .anyRequest().authenticated()
-                )
+                                "/glicose/**",
+                                "/batimentos/**",
+                                "/pressao/**",
+                                "/contatos-emergencia/**",
+                                "/alertas/**",
+                                "/paciente",
+                                "/paciente/buscar",
+                                "/medico")
+                        .permitAll()
+                        .anyRequest().authenticated())
                 .addFilterBefore(jwtFiltro, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
-    /*
-    testes com 100% permissao(origens, headers, metodos)
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOriginPatterns(java.util.List.of("*"));
-        config.setAllowedMethods(java.util.List.of("*"));
-        config.setAllowedHeaders(java.util.List.of("*"));
-        config.setAllowCredentials(true);
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-
-        return source;
-    }
-    */
+      @Bean
+      public CorsConfigurationSource corsConfigurationSource() {
+      CorsConfiguration config = new CorsConfiguration();
+      config.setAllowedOriginPatterns(java.util.List.of("*"));
+      config.setAllowedMethods(java.util.List.of("*"));
+      config.setAllowedHeaders(java.util.List.of("*"));
+      config.setAllowCredentials(true);
+      
+      UrlBasedCorsConfigurationSource source = new
+      UrlBasedCorsConfigurationSource();
+      source.registerCorsConfiguration("/**", config);
+      
+      return source;
+      }
+     
 
     // CORS CONFIGURADO AQUI
+    /* 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
         config.addAllowedOrigin("http://localhost:6969");
         config.addAllowedOrigin("http://127.0.0.1:6969");
-        config.addAllowedOrigin("");
+        config.addAllowedOrigin("http://localhost:3000");
+        config.addAllowedOrigin("http://127.0.0.1:3000");
+        // Remove empty origin entry
 
         config.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(java.util.List.of("*"));
@@ -75,5 +83,5 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", config);
 
         return source;
-    }
+    }*/
 }

@@ -47,27 +47,48 @@ import Logo from "../components/Logo.astro";
 
     <div id="errorMessage" class="hidden mt-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
       <span id="errorText"></span>
+      <a id="errorAction" href="/index" class="ml-3 underline text-red-700 hover:text-red-800">Fazer login</a>
     </div>
   </section>
 
   <script is:inline>
     window.addEventListener("DOMContentLoaded", async () => {
-      const jwtToken = localStorage.getItem("jwtToken");
+  const jwtToken = localStorage.getItem("jwtToken");
       
       if (!jwtToken) {
         alert("Sessão expirada. Faça login novamente.");
-        window.location.href = "/loginClinica";
+        window.location.href = "/index";
         return;
       }
 
       try {
-        const response = await fetch("http://127.0.0.1:8080/clinica/token/" + localStorage.getItem("clinicaToken"), {
+        let clinicaToken = localStorage.getItem("clinicaToken") || "";
+        clinicaToken = clinicaToken.trim();
+        if (!clinicaToken) {
+          alert("Sessão expirada. Faça login novamente." + 
+                " (Clinica token missing)");
+          localStorage.removeItem("jwtToken");
+          localStorage.removeItem("clinicaToken");
+          window.location.href = "/index";
+          return;
+        }
+        let response = await fetch(`http://127.0.0.1:8080/clinica/token/${encodeURIComponent(clinicaToken)}`, {
           method: "GET",
           headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${jwtToken}`
+            "Content-Type": "application/json"
           }
         });
+        //tive problemas de login entao isso arrumou
+        //provavelmente vai ficar aqui
+        if (response.status === 401 || response.status === 403) {
+          response = await fetch(`http://127.0.0.1:8080/clinica/token/${encodeURIComponent(clinicaToken)}`, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${jwtToken}`
+            }
+          });
+        }
 
         if (response.ok) {
           const clinica = await response.json();
@@ -78,13 +99,15 @@ import Logo from "../components/Logo.astro";
           }
           
         } else if (response.status === 401 || response.status === 403) {
-          alert("Sessão expirada. Faça login novamente.");
-          localStorage.removeItem("jwtToken");
-          localStorage.removeItem("clinicaToken");
-          window.location.href = "/loginClinica";
-          
+          try {
+            const msg = await response.text();
+            showError(msg || `Acesso negado (${response.status}). Verifique o token da clínica.`);
+          } catch {
+            showError(`Acesso negado (${response.status}). Verifique o token da clínica.`);
+          }
+          console.warn('Clinica fetch denied:', response.status);
+
         } else {
-          // Outro erro
           const errorText = await response.text();
           showError(errorText || "Erro ao carregar dados da clínica.");
         }
@@ -107,10 +130,14 @@ import Logo from "../components/Logo.astro";
     function showError(message) {
       const errorDiv = document.getElementById("errorMessage");
       const errorText = document.getElementById("errorText");
+      const errorAction = document.getElementById("errorAction");
       
       if (errorDiv && errorText) {
         errorText.textContent = message;
         errorDiv.classList.remove("hidden");
+        if (errorAction) {
+          errorAction.classList.remove("hidden");
+        }
       }
     }
   </script>
