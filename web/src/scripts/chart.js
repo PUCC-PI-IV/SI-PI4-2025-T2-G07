@@ -22,14 +22,22 @@
       const gluData = gluVals;
       const preSistolica = preSist;
       const preDiastolica = preDiast;
-      createOrUpdateChart("heartChart", {
+      const batColors = batData.map(v => (typeof v === 'number' && v > 100) ? "#e53935" : "#ef9a9a"); //se for meio assustadora
+      const pressaoColors = preSistolica.map(v => (typeof v === 'number' && v > 130) ? "#1e88e5" : "#90caf9");
+      const pressaoColors1 = preDiastolica.map(v => (typeof v === 'number' && v > 80) ? "#1e88e5" : "#90caf9");
+      const glicColors = gluData.map(v => (typeof v === 'number' && v > 140) ? "#fbc02d" : "#ffcc80");
+  // IDs must match dashboard.astro: heartChart, glucoseChart, pressureChart
+  createOrUpdateChart("heartChart", {
         type: "bar",
-        data: { labels: Array.from({ length: batData.length }, () => ""), datasets: [{ data: batData, backgroundColor: "#ef9a9a", borderRadius: 4 }] },
+        data: {
+          labels: Array.from({ length: batData.length }, () => ""),
+          datasets: [{ data: batData, backgroundColor: batColors, borderRadius: 4 }]
+        },
         options: commonOptions,
       });
       createOrUpdateChart("glucoseChart", {
         type: "bar",
-        data: { labels: Array.from({ length: gluData.length }, () => ""), datasets: [{ data: gluData, backgroundColor: "#ffcc80", borderRadius: 4 }] },
+        data: { labels: Array.from({ length: gluData.length }, () => ""), datasets: [{ data: gluData, backgroundColor: glicColors, borderRadius: 4 }] },
         options: commonOptions,
       });
       createOrUpdateChart("pressureChart", {
@@ -37,8 +45,8 @@
         data: {
           labels: Array.from({ length: Math.max(preSistolica.length, preDiastolica.length) }, () => ""),
           datasets: [
-            { label: "Sistólica", data: preSistolica, backgroundColor: "#7dd3fc", borderRadius: 4 },
-            { label: "Diastólica", data: preDiastolica, backgroundColor: "#93c5fd", borderRadius: 4 },
+            { label: "Sistólica", data: preSistolica, backgroundColor: pressaoColors, borderRadius: 4 },
+            { label: "Diastólica", data: preDiastolica, backgroundColor: pressaoColors1, borderRadius: 4 },
           ]
         },
         options: { ...commonOptions, plugins: { legend: { display: true } } },

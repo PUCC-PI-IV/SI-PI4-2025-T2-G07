@@ -57,6 +57,7 @@ import Base from '../layouts/Base.astro';
           class="bg-white/90 rounded-md py-2 px-4 text-[#166D6B] w-64 outline-none"
         />
       </div>
+      <div id="dashError" class="hidden bg-red-100 text-red-700 px-4 py-3 rounded mb-6"></div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
         <div>
@@ -116,27 +117,52 @@ import Base from '../layouts/Base.astro';
   async function fetchSeriesForDate(yyyyMMdd) {
       const id = new URLSearchParams(location.search).get('pacienteId') || localStorage.getItem('pacienteID');
       const jwt = localStorage.getItem('jwtTokenMedico') || localStorage.getItem('jwtToken');
-      if (!id || !jwt || !yyyyMMdd) return null;
+      if (!id || !yyyyMMdd) return null;
+      if (!jwt) {
+        const errEl = document.getElementById('dashError');
+        if (errEl) {
+          errEl.textContent = 'Sem token de autorização. Faça login novamente para acessar os dados.';
+          errEl.classList.remove('hidden');
+        }
+        return null;
+      }
       try {
-        const headers = { 'Authorization': `Bearer ${jwt}` };
+        const headers = { 'Authorization': `Bearer ${jwt}`, 'Accept': 'application/json' };
         const [batResp, gluResp, preResp] = await Promise.all([
-          fetch(`http://127.0.0.1:8080/batimentos/paciente/${encodeURIComponent(id)}/data/${encodeURIComponent(yyyyMMdd)}`, { headers }),
-          fetch(`http://127.0.0.1:8080/glicose/paciente/${encodeURIComponent(id)}/data/${encodeURIComponent(yyyyMMdd)}`, { headers }),
-          fetch(`http://127.0.0.1:8080/pressao/paciente/${encodeURIComponent(id)}/data/${encodeURIComponent(yyyyMMdd)}`, { headers }),
+          fetch(`http://127.0.0.1:8080/batimentos/paciente/${encodeURIComponent(id)}`, { headers }),
+          fetch(`http://127.0.0.1:8080/glicose/paciente/${encodeURIComponent(id)}`, { headers }),
+          fetch(`http://127.0.0.1:8080/pressao/paciente/${encodeURIComponent(id)}`, { headers }),
         ]);
         if (!batResp.ok || !gluResp.ok || !preResp.ok) {
+          const errEl = document.getElementById('dashError');
+          if (errEl) {
+            const statuses = [batResp.status, gluResp.status, preResp.status].join(', ');
+            errEl.textContent = batResp.status === 403 || gluResp.status === 403 || preResp.status === 403
+              ? 'Acesso negado (403). Verifique seu token de autorização e permissões.'
+              : `Falha ao buscar séries por data: ${statuses}`;
+            errEl.classList.remove('hidden');
+          }
           console.warn('Falha ao buscar séries por data:', batResp.status, gluResp.status, preResp.status);
           return null;
         }
         const [bat, glu, pre] = await Promise.all([batResp.json(), gluResp.json(), preResp.json()]);
+        const yyyyMMDD = `${yyyyMMdd.substring(0,4)}-${yyyyMMdd.substring(4,6)}-${yyyyMMdd.substring(6,8)}`;
+        const batFiltered = Array.isArray(bat) ? bat.filter(x => (x.dataHora || x.data || '').startsWith(yyyyMMDD)) : [];
+        const gluFiltered = Array.isArray(glu) ? glu.filter(x => (x.dataHora || x.data || '').startsWith(yyyyMMDD)) : [];
+        const preFiltered = Array.isArray(pre) ? pre.filter(x => (x.dataHora || x.data || '').startsWith(yyyyMMDD)) : [];
         return {
-          batVals: Array.isArray(bat) ? bat.map(x => x.valor) : [],
-          gluVals: Array.isArray(glu) ? glu.map(x => x.valor) : [],
-          preSist: Array.isArray(pre) ? pre.map(x => x.sistolica) : [],
-          preDiast: Array.isArray(pre) ? pre.map(x => x.diastolica) : [],
+          batVals: batFiltered.map(x => x.valor),
+          gluVals: gluFiltered.map(x => x.valor),
+          preSist: preFiltered.map(x => x.sistolica),
+          preDiast: preFiltered.map(x => x.diastolica),
         };
       } catch (e) {
         console.error('Erro ao buscar séries por data do paciente:', e);
+        const errEl = document.getElementById('dashError');
+        if (errEl) {
+          errEl.textContent = 'Erro de conexão ao acessar a API (8080). Verifique se o serviço está em execução.';
+          errEl.classList.remove('hidden');
+        }
         return null;
       }
     }
@@ -155,14 +181,12 @@ import Base from '../layouts/Base.astro';
             const target = ev.target as HTMLInputElement;
             const val = target && target.value ? target.value : '';
             if (!val) {
-              // If cleared, clear charts
               const fnClear = window['renderChartsWithData'];
               if (typeof fnClear === 'function') {
                 fnClear({ batVals: [], gluVals: [], preSist: [], preDiast: [] });
               }
               return;
             }
-            // Validate date via local validator server before fetching series
             try {
               const resp = await fetch(`http://127.0.0.1:3000/date/validate?date=${encodeURIComponent(val)}`, {
                 method: 'GET',
@@ -170,11 +194,14 @@ import Base from '../layouts/Base.astro';
               });
               if (!resp.ok) {
                 console.warn('Falha ao validar data:', resp.status);
+                const fnClear = window['renderChartsWithData'];
+                if (typeof fnClear === 'function') {
+                  fnClear({ batVals: [], gluVals: [], preSist: [], preDiast: [] });
+                }
                 return;
               }
               const validation = await resp.json();
               if (!validation || validation.valid !== true) {
-                // invalid date -> clear charts and stop
                 const fnClear2 = window['renderChartsWithData'];
                 if (typeof fnClear2 === 'function') {
                   fnClear2({ batVals: [], gluVals: [], preSist: [], preDiast: [] });
@@ -183,12 +210,28 @@ import Base from '../layouts/Base.astro';
               }
             } catch (err) {
               console.warn('Erro ao validar data:', err);
+              const fnClear3 = window['renderChartsWithData'];
+              if (typeof fnClear3 === 'function') {
+                fnClear3({ batVals: [], gluVals: [], preSist: [], preDiast: [] });
+              }
               return;
             }
-            const series = await fetchSeriesForDate(val);
+
+            const yyyymmdd = val.replace(/-/g, '');
+            const series = await fetchSeriesForDate(yyyymmdd);
             const fn = window['renderChartsWithData'] as any;
             if (series && typeof fn === 'function') {
+              try {
+                console.debug('Séries recebidas:', {
+                  batimentos: series.batVals?.length ?? 0,
+                  glicose: series.gluVals?.length ?? 0,
+                  pressaoSist: series.preSist?.length ?? 0,
+                  pressaoDiast: series.preDiast?.length ?? 0,
+                });
+              } catch {}
               (fn as any)(series as any);
+            } else {
+              console.warn('Renderer não encontrado ou séries nulas', { series, hasFn: typeof fn === 'function' });
             }
           });
         }
@@ -199,7 +242,85 @@ import Base from '../layouts/Base.astro';
   </script>
 
   <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <script src="../scripts/chart.js"></script>
 
-  <script src="../scripts/chart.js"/>
+  <script>
+    // @ts-nocheck
+    (function ensureRenderer() {
+      function makeLineDataset(label, data, color) {
+        return {
+          label,
+          data,
+          borderColor: color,
+          backgroundColor: color,
+          tension: 0.25,
+          fill: false,
+        };
+      }
+
+      function renderSimpleChart(ctx, label, values, color) {
+        if (!ctx) return;
+        const ChartLib = window.Chart || (window as any).chartjs || (window as any).ChartJS;
+        if (!ChartLib) {
+          console.warn('Chart.js not loaded yet');
+          return;
+        }
+        const labels = values.map((_, i) => String(i + 1));
+        return new ChartLib(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [makeLineDataset(label, values, color)],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: true } },
+            scales: { x: { display: true }, y: { display: true } },
+          },
+        });
+      }
+
+      function renderPressureChart(ctx, sistValues, diastValues) {
+        if (!ctx) return;
+        const ChartLib = window.Chart || (window as any).chartjs || (window as any).ChartJS;
+        if (!ChartLib) {
+          console.warn('Chart.js not loaded yet');
+          return;
+        }
+        const maxLen = Math.max(sistValues.length, diastValues.length);
+        const labels = Array.from({ length: maxLen }, (_, i) => String(i + 1));
+        return new ChartLib(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              makeLineDataset('Sistólica', sistValues, '#82C9FF'),
+              makeLineDataset('Diastólica', diastValues, '#9EC5FF'),
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: true } },
+            scales: { x: { display: true }, y: { display: true } },
+          },
+        });
+      }
+
+      if (typeof window.renderChartsWithData !== 'function') {
+        window.renderChartsWithData = function ({ batVals = [], gluVals = [], preSist = [], preDiast = [] }) {
+          const batCtx = document.getElementById('batChart');
+          const glicCtx = document.getElementById('glicoseChart');
+          const pressaoCtx = document.getElementById('pressureChart');
+          [batCtx, glicCtx, pressaoCtx].forEach((c) => { try { if (c) c.width = c.width; } catch {} });
+
+          renderSimpleChart(batCtx, 'Batimentos', batVals, '#4FD1C5');
+          renderSimpleChart(glicCtx, 'Glicose', gluVals, '#63B3ED');
+          renderPressureChart(pressaoCtx, preSist, preDiast);
+        };
+      }
+    })();
+  </script>
 
 </Base>

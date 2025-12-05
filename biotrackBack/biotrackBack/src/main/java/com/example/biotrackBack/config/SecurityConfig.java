@@ -65,6 +65,7 @@ public class SecurityConfig {
 
         config.addAllowedOrigin("http://localhost:6969");
         config.addAllowedOrigin("http://127.0.0.1:6969");
+        config.addAllowedOrigin("http://127.0.0.1:3000");
 
         config.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(java.util.List.of("*"));
