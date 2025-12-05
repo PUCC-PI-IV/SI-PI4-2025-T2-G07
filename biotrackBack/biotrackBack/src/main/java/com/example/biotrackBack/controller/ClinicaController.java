@@ -45,31 +45,34 @@ public class ClinicaController {
             @PathVariable String token,
             Authentication authentication) {
 
-        if (authentication == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body("Autenticação necessária");
+        String normalized = token == null ? "" : token.trim();
+        if (normalized.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Token da clínica ausente ou inválido.");
         }
 
-        String nomeClinica = authentication.getName();
-
-        return clinicaService.buscarPorToken(token)
+        return clinicaService.buscarPorToken(normalized)
                 .map(clinica -> {
-                    if (!clinica.getNome().equals(nomeClinica)) {
-                        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                                .body("Acesso negado");
+                  
+                    if (authentication != null) {
+                        String nomeClinica = authentication.getName();
+                        if (nomeClinica != null && !clinica.getNome().equals(nomeClinica)) {
+                            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                                    .body("Acesso negado");
+                        }
                     }
                     return ResponseEntity.ok(clinica);
                 })
-                .orElse(ResponseEntity.notFound().build());
+                
+                .orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body("Token inválido"));
     }
-
 
     // Atualizar
     @PutMapping("/{id}")
     public ResponseEntity<?> atualizarClinica(
             @PathVariable Integer id,
-            @RequestBody Clinica clinicaAtualizada
-    ) {
+            @RequestBody Clinica clinicaAtualizada) {
         try {
             Clinica atualizada = clinicaService.atualizar(id, clinicaAtualizada);
             return ResponseEntity.ok(atualizada);
@@ -85,4 +88,3 @@ public class ClinicaController {
         return ResponseEntity.noContent().build();
     }
 }
-
