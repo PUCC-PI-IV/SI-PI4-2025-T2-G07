@@ -138,7 +138,6 @@ import Campo from "../components/Campo.astro";
             genero: genero,
             senha: senha,
           };
-          alert(JSON.stringify(dados));
           const jwt = localStorage.getItem("jwtToken");
           const response = await fetch("http://127.0.0.1:8080/medico", {
             method: "POST",

@@ -13,7 +13,7 @@ public class Alerta {
     private String tipo;
     private String mensagem;
 
-    private LocalDateTime data = LocalDateTime.now();
+    private LocalDateTime data;
 
     @ManyToOne
     @JoinColumn(name = "pacienteID")
@@ -30,6 +30,10 @@ public class Alerta {
     public void setMensagem(String mensagem) { this.mensagem = mensagem; }
 
     public LocalDateTime getData() { return data; }
+
+    public void setData(LocalDateTime data) {
+        this.data = data;
+    }
 
     public Paciente getPaciente() { return paciente; }
     public void setPaciente(Paciente paciente) { this.paciente = paciente; }

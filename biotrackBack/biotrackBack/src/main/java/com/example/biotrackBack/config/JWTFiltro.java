@@ -27,6 +27,33 @@ public class JWTFiltro extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
+        String path = request.getRequestURI();
+        String method = request.getMethod();
+
+        // Libera OPTIONS (CORS preflight)
+        if ("OPTIONS".equals(method)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        List<String> publicPaths = List.of(
+                "/auth",
+                "/clinica/token",
+                "/contatos-emergencia",
+                "/glicose",
+                "/batimentos",
+                "/pressao"
+        );
+
+        // Verifica se é rota pública
+        for (String p : publicPaths) {
+            if (path.startsWith(p)) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+        }
+
+        // Verifica token para rotas protegidas
         String header = request.getHeader("Authorization");
 
         if (header == null || !header.startsWith("Bearer ")) {
@@ -38,7 +65,6 @@ public class JWTFiltro extends OncePerRequestFilter {
 
         try {
             var claims = jwtService.extractClaims(token);
-
             String subject = claims.getSubject();
             String role = claims.get("role", String.class);
 

@@ -99,8 +99,6 @@ import Logo from "../components/Logo.astro";
         }
 
         try {
-          alert(crm);
-          alert(senha);
           const res = await fetch("http://127.0.0.1:8080/auth/loginMedico", {
             method: "POST",
             headers: {
@@ -114,7 +112,6 @@ import Logo from "../components/Logo.astro";
             const jwtToken = data.token;
             localStorage.setItem("jwtToken", jwtToken);
             localStorage.setItem("medicoCrm", crm);
-            alert(localStorage.getItem("medicoCrm"));
             window.location.href = "/homeMedico";
           } else {
             const errorText = await res.text();

@@ -30,4 +30,5 @@ public class AlertaController {
     public List<Alerta> listarTodos() {
         return service.listarTodos();
     }
+
 }
