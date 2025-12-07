@@ -17,7 +17,8 @@
       new window.Chart(ctx, config);
     }
 
-    var batNormal = 70;
+    var batNormal = 60;
+    var batNormalMax = 100;
     var sistolNormal = 120;
     var diastolNormal = 80;
     var glicNormal = 100;
@@ -65,7 +66,7 @@
     
       if (Array.isArray(batData)) {
         batData.forEach((v, i) => {
-          if (typeof v === 'number' && batNormal != null && v > batNormal) {
+          if (typeof v === 'number' && batNormal != null && v > batNormalMax) {
             const when = batTimes[i];
             // Envia o timestamp oficial da medição
             sendAlert('BATIMENTOS', v, when);

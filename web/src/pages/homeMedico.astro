@@ -20,20 +20,32 @@ import Base from "../layouts/Base.astro";
     </div>
         <!-- ===== SEÇÃO DE ALERTAS - APENAS BATIMENTO, PRESSAO, GLICOSE ===== -->
     <div class="mt-12 w-full max-w-4xl mx-auto">
-      <h2 class="text-2xl font-bold text-[#156669] mb-6 text-center">
+      <h2 class="text-2xl font-bold text-[#156669] mb-3 text-center">
         ⚠️ Alertas de Monitoramento
       </h2>
-      
-      <div id="alertas-container" class="space-y-4">
-        <div class="text-center text-gray-500 py-8">
-          Buscando alertas...
+
+      <section id="alertas-section" class="bg-white rounded-xl shadow border border-zinc-200">
+        <header class="flex items-center justify-between px-4 py-3 border-b">
+          <div class="flex items-center gap-2">
+            <span class="text-[#156669] font-semibold">Alertas</span>
+            <span id="alertas-count" class="text-xs bg-[#cfeeea] text-[#156669] px-2 py-1 rounded-full">0</span>
+          </div>
+          <button id="alertas-toggle" class="text-sm px-3 py-1 rounded bg-[#165C59] text-white hover:opacity-90">
+            Expandir
+          </button>
+        </header>
+        <div id="alertas-container" class="space-y-4 px-4 py-4">
+          <div class="text-center text-gray-500 py-8">
+            Buscando alertas...
+          </div>
         </div>
-      </div>
+      </section>
     </div>
 
 <script>
   // @ts-nocheck
   document.addEventListener('DOMContentLoaded', carregarAlertas);
+  let estadoAlertas = { expandido: false, dados: [] };
   
   async function carregarAlertas() {
     const container = document.getElementById('alertas-container');
@@ -41,6 +53,7 @@ import Base from "../layouts/Base.astro";
     
     try {
       const token = localStorage.getItem('jwtTokenMedico') || localStorage.getItem('jwtToken');
+      const medicoId = localStorage.getItem('medicoID');
       
       const response = await fetch('http://127.0.0.1:8080/alertas', { 
         method: 'GET',
@@ -56,7 +69,40 @@ import Base from "../layouts/Base.astro";
       }
 
   const alertas = await response.json();
-  mostrarAlertas(alertas, container);
+  let lista = Array.isArray(alertas) ? alertas : [];
+
+  if (medicoId && token) {
+    try {
+      const respPac = await fetch(`http://127.0.0.1:8080/pacientes/medico/${encodeURIComponent(medicoId)}`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        }
+      });
+      if (respPac.ok) {
+        const pacientesDoMedico = await respPac.json();
+        const idsPermitidos = new Set(
+          (Array.isArray(pacientesDoMedico) ? pacientesDoMedico : [])
+            .map(p => p.id || p.pacienteID)
+            .filter(id => id != null)
+        );
+        lista = lista.filter(a => {
+          const pid = a?.paciente?.id ?? a?.paciente?.pacienteID ?? a?.pacienteID ?? a?.idPaciente;
+          return pid != null && idsPermitidos.has(pid);
+        });
+      } else {
+        console.warn('Falha ao buscar pacientes do médico:', respPac.status);
+      }
+    } catch (e) {
+      console.warn('Erro ao filtrar alertas por médico:', e);
+    }
+  }
+
+  estadoAlertas.dados = lista;
+  atualizarContagemAlertas();
+  configToggle();
+  mostrarAlertas(estadoAlertas.expandido ? estadoAlertas.dados : estadoAlertas.dados.slice(0, 1), container);
     } catch (err) {
       container.innerHTML = `
         <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-6 text-center">
@@ -113,6 +159,23 @@ import Base from "../layouts/Base.astro";
     }).join('');
     
     container.innerHTML = html;
+  }
+
+  function configToggle() {
+    const btn = document.getElementById('alertas-toggle');
+    const container = document.getElementById('alertas-container');
+    if (!btn || !container) return;
+    btn.onclick = () => {
+      estadoAlertas.expandido = !estadoAlertas.expandido;
+      btn.textContent = estadoAlertas.expandido ? 'Recolher' : 'Expandir';
+      const lista = estadoAlertas.expandido ? estadoAlertas.dados : estadoAlertas.dados.slice(0, 1);
+      mostrarAlertas(lista, container);
+    };
+  }
+
+  function atualizarContagemAlertas() {
+    const countEl = document.getElementById('alertas-count');
+    if (countEl) countEl.textContent = String(estadoAlertas.dados.length || 0);
   }
   
   function determinarInfoPorTipo(tipo) {
