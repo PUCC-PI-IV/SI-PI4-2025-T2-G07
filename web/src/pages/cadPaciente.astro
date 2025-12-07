@@ -106,7 +106,6 @@ import Campo from "../components/Campo.astro";
         async function cadastro() {
           try {
             const medicoID = await getMedicoID();
-            alert(medicoID);
             const nome = (document.getElementById("nome") as HTMLInputElement).value;
             const cpf = (document.getElementById("cpf") as HTMLInputElement).value;
             const estado_civil = (document.getElementById("estado_civil") as HTMLInputElement).value;
@@ -184,7 +183,6 @@ import Campo from "../components/Campo.astro";
           form.addEventListener("submit", async (e) => {
             e.preventDefault();
             const resultado = await cadastro();
-            alert("Resultado do cadastro: " + resultado);
           });
         }
       </script>

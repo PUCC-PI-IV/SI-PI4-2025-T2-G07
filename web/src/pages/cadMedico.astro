@@ -126,7 +126,6 @@ import Campo from "../components/Campo.astro";
           ).value;
           const senha = (document.getElementById("senha") as HTMLInputElement)
             .value;
-          alert(clinicaID);
           const dados = {
             clinicaID: clinicaID,
             nome: nome,
@@ -157,7 +156,7 @@ import Campo from "../components/Campo.astro";
             const resultado = await cadastro();
             var idMedico = resultado.medicoID;
             localStorage.setItem("medicoID", idMedico);
-            alert("Médico cadastrado com ID: " + resultado.medicoID);
+            alert("Médico cadastrado com sucesso!");
           });
         }
       </script>
