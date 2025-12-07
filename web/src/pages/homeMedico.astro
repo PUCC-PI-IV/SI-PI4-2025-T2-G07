@@ -153,48 +153,45 @@ import Base from "../layouts/Base.astro";
     };
   }
   
-  function formatarData(dataString) {
-    try {
-      const data = new Date(dataString);
+  function formatarData(valor) {
+    if (valor == null) return 'Data inválida';
+    if (typeof valor === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(valor.trim())) {
+      const s = valor.trim();
+      const [datePart, timePart] = s.split(' ');
+      const [y, m, d] = datePart.split('-');
+      const [hh, mm] = timePart.split(':');
+      const dia = `${d}/${m}/${y}`;
+      const hora = `${hh}:${mm}`;
       const hoje = new Date();
-      
-      if (data.toDateString() === hoje.toDateString()) {
-        return `Hoje ${data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
-      } else {
-        return data.toLocaleDateString('pt-BR');
-      }
-    } catch {
-      return 'Data inválida';
+      const yyyy = String(hoje.getFullYear());
+      const MM = String(hoje.getMonth() + 1).padStart(2, '0');
+      const dd = String(hoje.getDate()).padStart(2, '0');
+      const isHoje = (y === yyyy && m === MM && d === dd);
+      return isHoje ? `Hoje ${hora}` : `${dia} ${hora}`;
     }
+    // cria Date e formata dd/mm/aaaa HH:MM
+    const d = (function () {
+      if (valor instanceof Date) return valor;
+      if (typeof valor === 'number') return new Date(valor < 1e12 ? valor * 1000 : valor);
+      if (typeof valor === 'string') {
+        const s = valor.trim();
+        if (s === '') return null;
+        if (/^\d{4}-\d{2}-\d{2}T/.test(s)) return new Date(s);
+        const normalized = s.includes(' ') && !s.includes('T') ? s.replace(' ', 'T') : s;
+        return new Date(normalized);
+      }
+      return null;
+    })();
+
+    if (!d || isNaN(d.getTime())) return 'Data inválida';
+    //caso seja hoje, retorna "Hoje HH:MM"
+    const data = d.toLocaleDateString('pt-BR');
+    const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const hoje = new Date();
+    const mesmoDia = d.getFullYear() === hoje.getFullYear() && d.getMonth() === hoje.getMonth() && d.getDate() === hoje.getDate();
+    return mesmoDia ? `Hoje ${hora}` : `${data} ${hora}`;
   }
   
-  function mostrarAlertasExemplo(container) {
-    const alertasExemplo = [
-      {
-        id: 1,
-        tipo: "BATIMENTO",
-        mensagem: "Batimento cardíaco acima dos limites seguros",
-        data: new Date().toISOString(),
-        paciente: { id: 101, nome: "João Silva" }
-      },
-      {
-        id: 2,
-        tipo: "PRESSAO",
-        mensagem: "Pressão arterial necessita de atenção médica",
-        data: new Date(Date.now() - 3600000).toISOString(),
-        paciente: { id: 102, nome: "Maria Santos" }
-      },
-      {
-        id: 3,
-        tipo: "GLICOSE",
-        mensagem: "Níveis de glicose fora da faixa recomendada",
-        data: new Date(Date.now() - 7200000).toISOString(),
-        paciente: { id: 103, nome: "Carlos Oliveira" }
-      }
-    ];
-    
-    mostrarAlertas(alertasExemplo, container);
-  }
 </script>
 
     <div class="text-center max-w-xl mt-2 mb-6">
@@ -238,7 +235,7 @@ import Base from "../layouts/Base.astro";
   <script>
     const form = document.getElementById('searchForm') as HTMLFormElement;
     const input = document.getElementById('searchInput') as HTMLInputElement;
-
+    // Adiciona listener para submissão do formulário(sendo o formulário o campo de texto de busca)
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const termo = input.value.trim();

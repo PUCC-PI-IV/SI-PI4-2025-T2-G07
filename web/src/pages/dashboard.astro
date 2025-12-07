@@ -145,7 +145,7 @@ import Base from '../layouts/Base.astro';
           console.warn('Falha ao buscar séries por data:', batResp.status, gluResp.status, preResp.status);
           return null;
         }
-        const [bat, glu, pre] = await Promise.all([batResp.json(), gluResp.json(), preResp.json()]);
+  const [bat, glu, pre] = await Promise.all([batResp.json(), gluResp.json(), preResp.json()]);
         const yyyyMMDD = `${yyyyMMdd.substring(0,4)}-${yyyyMMdd.substring(4,6)}-${yyyyMMdd.substring(6,8)}`;
         const batFiltered = Array.isArray(bat) ? bat.filter(x => (x.dataHora || x.data || '').startsWith(yyyyMMDD)) : [];
         const gluFiltered = Array.isArray(glu) ? glu.filter(x => (x.dataHora || x.data || '').startsWith(yyyyMMDD)) : [];
@@ -155,6 +155,9 @@ import Base from '../layouts/Base.astro';
           gluVals: gluFiltered.map(x => x.valor),
           preSist: preFiltered.map(x => x.sistolica),
           preDiast: preFiltered.map(x => x.diastolica),
+          batDates: batFiltered.map(x => x.dataHora || x.data),
+          gluDates: gluFiltered.map(x => x.dataHora || x.data),
+          preDates: preFiltered.map(x => x.dataHora || x.data),
         };
       } catch (e) {
         console.error('Erro ao buscar séries por data do paciente:', e);

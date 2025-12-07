@@ -52,20 +52,22 @@
       }
     }
 
-    async function renderChartsWithData({ batVals = [], gluVals = [], preSist = [], preDiast = [], batDates = [], gluDates = [], preDates = [] } = {}) {
+  async function renderChartsWithData({ batVals = [], gluVals = [], preSist = [], preDiast = [], batDates = [], gluDates = [], preDates = [] } = {}) {
       const batData = batVals;
       const gluData = gluVals;
       const preSistolica = preSist;
       const preDiastolica = preDiast;
-      const batTimes = Array.isArray(batDates) ? batDates : [];
-      const gluTimes = Array.isArray(gluDates) ? gluDates : [];
-      const preTimes = Array.isArray(preDates) ? preDates : [];
+  // Usa os timestamps oficiais das medições (dataHora ou data)
+  const batTimes = Array.isArray(batDates) ? batDates : [];
+  const gluTimes = Array.isArray(gluDates) ? gluDates : [];
+  const preTimes = Array.isArray(preDates) ? preDates : [];
 
     
       if (Array.isArray(batData)) {
         batData.forEach((v, i) => {
           if (typeof v === 'number' && batNormal != null && v > batNormal) {
             const when = batTimes[i];
+            // Envia o timestamp oficial da medição
             sendAlert('BATIMENTOS', v, when);
           }
         });
