@@ -71,14 +71,14 @@ public class Servidor {
 
             String dateStr = null;
 
-            // Caso GET, lê o parâmetro "date" da query string
+            // Caso GET, lê o parâmetro "date", da string 'query' após formatar
             if ("GET".equalsIgnoreCase(exchange.getRequestMethod())) { 
                 String query = exchange.getRequestURI().getQuery();
                 if (query != null) {
                     for (String part : query.split("&")) {
                         String[] kv = part.split("=", 2);
                         if (kv.length == 2 && kv[0].equals("date")) {
-                            // Decodifica valor do parâmetro usando UTF-8
+                            // Decodifica valor do parâmetro para o padrão UTF-8
                             dateStr = java.net.URLDecoder.decode(kv[1], StandardCharsets.UTF_8);
                             break;
                         }
